@@ -15,7 +15,7 @@
     -webkit-text-size-adjust:100%;
   }
   .book{
-    width:430px;max-width:100%;background:#f6f0e2;padding:20px 20px 26px 42px;
+    width:min(580px,100%);background:#f6f0e2;padding:22px 26px 28px 48px;
     box-shadow:0 14px 30px rgba(60,45,30,.22), 0 2px 0 #e8e0cf inset;
     position:relative;
     background-image:
@@ -144,7 +144,7 @@
   #mask{position:fixed;inset:0;background:rgba(48,38,26,.42);display:none;
     align-items:center;justify-content:center;padding:16px;z-index:50;}
   #mask.on{display:flex;}
-  #modal{width:430px;max-width:100%;max-height:86vh;overflow:auto;background:#f8f2e4;
+  #modal{width:min(520px,100%);max-height:86vh;overflow:auto;background:#f8f2e4;
     border:1px solid #ddd0b6;padding:16px 18px 18px;
     box-shadow:0 18px 40px rgba(40,30,18,.35);
     font-family:"KaiTi","STKaiti","Kaiti SC","楷体",serif;}
@@ -185,6 +185,10 @@
     #mates .mate em .wage{display:none;}
     .act{font-size:12px;}
   }
+
+  #mBody p{margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#4a3f34;}
+  #mBody p.q{color:#8a7050;font-style:normal;border-left:2px solid #d8c9a8;padding-left:10px;}
+  #mBody .step{font-size:11px;color:#a4967f;letter-spacing:.1em;margin-bottom:8px;}
 </style>
 </head>
 <body>
@@ -1220,6 +1224,35 @@ if (S.over){ setTimeout(showEnding, 200); }
 if (S.slot >= 2 && !S.over) endDay();
 render();
 window.__dbg={start:startMatch,getM:function(){return M;},getS:function(){return S;},end:endDay};
+
+/* ——— 开场引导：第一次打开才出现 ——— */
+var INTRO = [
+  {t:'一九九八年，冬天',
+   b:'<div class="step">1 / 4</div><p>第二队训练室的暖气坏了三天。你接手的时候，名单上只有六个名字，最下面那个是刚补进来的：</p><p class="q">小何，十七岁，突破手。教练组评分 26。</p>'+
+     '<p>上个教练留了句话就走了：<b>「他手比脑子慢。」</b></p>'},
+  {t:'你要做的不是赢',
+   b:'<div class="step">2 / 4</div><p>这个队打不了冠军，你也不靠冠军交差。三十天后上面要一张名单，上面写着谁可以往上送。</p>'+
+     '<p>你的活是把一个十七岁的孩子送进那张名单——<b>哪怕他自己还不知道自己能进去。</b></p>'},
+  {t:'每天两个安排',
+   b:'<div class="step">3 / 4</div><p>一天只能做两件事：练枪、上战术课、合练体能、找他聊聊、让他歇着。</p>'+
+     '<p>每四天一场 BO3，攻守要换边。他会累、会怕、会打崩——<b>「放他休息」不是浪费一个安排，那是养他。</b></p>'},
+  {t:'三十天后',
+   b:'<div class="step">4 / 4</div><p>名单上会有两种结果：他在上面，或者不在。</p>'+
+     '<p>但你做的每个选择都会留在日记里。开始吧。</p>'}
+];
+function showIntro(i){
+  var pg = INTRO[i];
+  var last = (i === INTRO.length - 1);
+  openModal(pg.t, pg.b, [{l: last ? '开始带他' : '继续', f: function(){
+    closeModal();
+    if (last){ try{ localStorage.setItem('qingxun-intro-v1','1'); }catch(e){} }
+    else setTimeout(function(){ showIntro(i+1); }, 80);
+  }}]);
+}
+if (!localStorage.getItem('qingxun-intro-v1')){
+  setTimeout(function(){ showIntro(0); }, 400);
+}
+
 })();
 </script>
 </body>

@@ -15,7 +15,7 @@
     -webkit-text-size-adjust:100%;
   }
   .book{
-    width:430px;max-width:100%;background:#f6f0e2;padding:20px 20px 26px 42px;
+    width:min(580px,100%);background:#f6f0e2;padding:22px 26px 28px 48px;
     box-shadow:0 14px 30px rgba(60,45,30,.22), 0 2px 0 #e8e0cf inset;
     position:relative;
     background-image:
@@ -144,7 +144,7 @@
   #mask{position:fixed;inset:0;background:rgba(48,38,26,.42);display:none;
     align-items:center;justify-content:center;padding:16px;z-index:50;}
   #mask.on{display:flex;}
-  #mBox{width:430px;max-width:100%;max-height:86vh;overflow:auto;background:#f8f2e4;
+  #mBox{width:min(520px,100%);max-height:86vh;overflow:auto;background:#f8f2e4;
     border:1px solid #ddd0b6;padding:16px 18px 18px;
     box-shadow:0 18px 40px rgba(40,30,18,.35);
     font-family:"KaiTi","STKaiti","Kaiti SC","楷体",serif;}
@@ -181,6 +181,11 @@
     .rankline{font-size:11.5px;}
     .thin .row span{width:46px;font-size:11px;}
   }
+
+  #mBody p{margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#4a3f34;}
+  #mBody p.q{color:#8a7050;border-left:2px solid #d8c9a8;padding-left:10px;}
+  #mBody p.hl{font-size:15px;color:#2f2822;}
+  #mBody .step{font-size:11px;color:#a4967f;letter-spacing:.1em;margin-bottom:8px;}
 </style>
 <style>
   /* 职业之路多加的几块 */
@@ -989,7 +994,38 @@ window.__dbg = {
 };
 
 boot();
+maybeIntro();
+/* ——— 开场引导：第一次打开才出现 ——— */
+var INTRO = [
+  {t:'名单上的第七行',
+   b:'<div class="step">1 / 5</div><p>青训结束那天，教练把名单贴在墙上。前六行是队里那六个名字。</p>'+
+     '<p class="q">第七行，用铅笔写的：小何，十七岁，突破手。</p>'+
+     '<p>铅笔的意思是——<b>随时能擦掉。</b></p>'},
+  {t:'十二年',
+   b:'<div class="step">2 / 5</div><p>从现在起你打十二个赛季，一年三十六天，一天两个安排。</p>'+
+     '<p>练枪、上课、合练、理疗、直播、回家、陪练；每八天一场比赛，赢了进季后赛。</p>'},
+  {t:'你自己那一栏',
+   b:'<div class="step">3 / 5</div><p>顶栏有一条「他自己」。它不是评分，是<b>他到底长出来多少</b>。</p>'+
+     '<p>练一天涨一点；赢一场涨得慢（队友兜住了），输一场涨得快（被追上打醒了），心态垮了就全白练。</p>'},
+  {t:'队里那一栏',
+   b:'<div class="step">4 / 5</div><p>换人不是「谁强换谁」：<b>带练</b>的肯教你、<b>抢位</b>的会拿走关键局。</p>'+
+     '<p>球队赢了说明你带得好，可你自己的时间被分走了——这游戏追的不是冠军。</p>'},
+  {t:'三十天，十二个赛季',
+   b:'<div class="step">5 / 5</div><p>终点只有一件事：你在这张名单上，留下了什么。</p>'+
+     '<p>随时可以退役。开始吧。</p>'}
+];
+function showIntro(i){
+  var pg = INTRO[i]; var last = (i === INTRO.length - 1);
+  openModal(pg.t, pg.b, [{l: last ? '开始' : '继续', f: function(){
+    closeModal();
+    if (last){ try{ localStorage.setItem('pro-intro-v1','1'); }catch(e){} }
+    else setTimeout(function(){ showIntro(i+1); }, 80);
+  }}]);
+}
+function maybeIntro(){ try{ if (!localStorage.getItem('pro-intro-v1')) setTimeout(function(){ showIntro(0); }, 400); }catch(e){} }
+
 })();
+
 
 </script>
 </body>
