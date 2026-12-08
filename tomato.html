@@ -379,7 +379,10 @@ function step(dt){
   var danger = false;
   for (i = 0; i < bodies.length; i++){
     b = bodies[i];
-    if (b.y + b.r < OVER_Y){ gameOver(); return; }   // 整颗都跑到线上面了，直接算输
+    // 刚落下、还在半空的那颗本来就在线上面，不能算输：
+    // 只有「已经落过线以下、又被人挤回线上」的球才算真的堆满了。
+    if (b.y + b.r >= OVER_Y) b.grounded = true;
+    if (b.grounded && b.y + b.r < OVER_Y){ gameOver(); return; }
     if (b.life > 0.5 && b.y - b.r < OVER_Y) danger = true;
   }
   overTimer = danger ? overTimer + dt : Math.max(0, overTimer - dt * 2);
