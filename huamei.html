@@ -71,7 +71,17 @@
     ['有个小孩在门口等我签名，叫我前辈', '我差点没敢应'],
     ['我说过要打到三十岁，这话我说过三次', '一次比一次小声'],
     ['后来我去看了一场比赛，坐在最后一排', '谁也没告诉我该给谁鼓掌'],
-    ['名单贴出来那天，我的名字还在', '我不知道这算好事还是坏事']
+    ['名单贴出来那天，我的名字还在', '我不知道这算好事还是坏事'],
+    ['我妈临走前问我，还要打到什么时候', '我说快了，其实我也不知道'],
+    ['第一次拿工资那天我数了三遍', '比我爸一个月还多'],
+    ['有记者问我怎么看待天赋不够', '我笑了一下，说那就不够吧'],
+    ['队长在赛前拍我肩膀说别紧张', '他好像忘了那场我上不了'],
+    ['第七次被换下来的时候我数着地板的缝', '一共十一格'],
+    ['我不想让人看出我在看名单', '可我每天要去看三遍'],
+    ['那天雨很大，我一个人走了四十分钟', '走回训练室就为了关一扇没关的窗'],
+    ['他说你其实打得不错，就是运气差', '我信了，信了两年'],
+    ['退役那天没人送花', '我把手环留在柜子里'],
+    ['我妈开始不问我练得怎么样了', '她说你吃饭没']
   ];
   var PRAISE = [
     ['停得太早','话还在，可什么都没说出来。',5],
@@ -79,7 +89,7 @@
     ['有点急','他听见了，但没全听见。',7],
     ['话掉光了','只剩一个空座位。',2]
   ];
-  var idx = 0, run = [], running = false, stopped = false, score = 0, best = 0;
+  var RUN = [], idx = 0, run = [], running = false, stopped = false, score = 0, best = 0;
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
   var hint = document.getElementById('hint'), floor = document.getElementById('floor'), dayTag = document.getElementById('dayTag');
   var W = 0, H = 0, raf = 0, t0 = 0, FLOORY = 0, FONTSIZE = 19;
@@ -95,8 +105,13 @@
   }
   window.addEventListener('resize', fit);
 
+  function pickTen(){
+    var pool = SENT.slice();
+    for (var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    RUN = pool.slice(0, 10);
+  }
   function startRound(){
-    var s = SENT[idx % SENT.length];
+    var s = RUN[idx];
     var line = s[0];
     run = []; stopped = false; running = true;
     hint.style.opacity = 1;
@@ -159,7 +174,7 @@
     else q = PRAISE[3];
     score += q[2];
     hint.style.opacity = 0;
-    var s = SENT[idx % SENT.length];
+    var s = RUN[idx];
     var left = s.slice(1).filter(Boolean);
     showModal(
       '<h2>' + q[0] + '</h2>',
@@ -212,7 +227,7 @@
   fit();
   showModal('<h2>话没说完</h2>',
     '<p>你手上有一屋子人想跟你说点什么。</p><p>他们只说半句，剩下的要靠你给的时间。</p>',
-    '开始', function(){ idx = 0; score = 0; startRound(); });
+    '开始', function(){ idx = 0; score = 0; pickTen(); startRound(); });
 })();
 </script>
 </body>
