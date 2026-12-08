@@ -598,6 +598,12 @@ var ACTS = [
   {k:'gear', n:'换一柄鼠标', s:'一次好装备　＋枪法，一次性', cost:15,
    run:function(){ S.money -= 15; S.aim = clamp(S.aim + 6, 0, 100); S.mental = clamp(S.mental + 3, 0, 100);
      log('换了一套外设，手上有准头了，枪法 +6', 'up'); }},
+  {k:'meal', n:'队友带他出去吃一顿', s:'不聊比赛，只吃饭　＋心态 ＋磨合，花钱 1 万', cost:1,
+   run:function(){ S.money -= 1;
+     S.mental = clamp(S.mental + 8, 0, 100);
+     S.chem = clamp(S.chem + 2, 0, 100);
+     var pal = S.squad[Math.floor(Math.random() * S.squad.length)];
+     log('跟 ' + (pal ? pal.name : '队友') + ' 出去吃了一顿，谁都没提比赛。心态 +8', 'up'); }},
   {k:'coach', n:'请教练', s:'这个赛段的战术课更管用　每月 8 万', cost:8,
    run:function(){ S.money -= 8; S.coach = (S.coach || 0) + 1;
      log('请了个教练，每天单独讲一小时', 'up'); }},
