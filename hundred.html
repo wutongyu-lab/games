@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小何的一百天</title>
+<style>
+  :root{
+    --paper:#f6f0e2; --ink:#2f2822; --sub:#7d6a52; --line:#e2d8c3;
+    --good:#3f7a5a; --bad:#a4553f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:
+      repeating-linear-gradient(0deg,rgba(160,140,110,.06) 0 1px,transparent 1px 3px),
+      radial-gradient(120% 80% at 20% 0%,#b9aa8e 0%,#8d7f66 55%,#6f6350 100%);
+    font-family:"Noto Serif SC",Georgia,"Songti SC",serif;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    min-height:100%;
+  }
+  .book{
+    position:relative;width:min(560px,100%);
+    background:var(--paper);border-radius:3px;
+    padding:20px 24px 22px 44px;min-height:min(720px,88vh);
+    display:flex;flex-direction:column;
+    box-shadow:0 18px 40px rgba(40,32,20,.28);
+  }
+  .book:before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;background:#e6dcc7;}
+  .book:after{content:"";position:absolute;left:30px;top:0;bottom:0;width:1px;background:#efe7d6;}
+  .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;}
+  .hd h1{margin:0;font-size:20px;letter-spacing:.18em;font-weight:700;}
+  .hd .day{font-size:12px;color:var(--sub);letter-spacing:.06em;}
+  .bars{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px;}
+  .b{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px;min-width:0;}
+  .b>span:first-child{width:26px;flex:none;}
+  .b .track{min-width:34px;}
+  .b b{font-weight:700;color:var(--ink);font-size:12.5px;}
+  .b .track{flex:1 1 auto;height:3px;background:#e6dcc7;border-radius:2px;overflow:hidden;}
+  .b .fill{height:100%;background:#8a9d7a;transition:width .3s;}
+  .b.mood .fill{background:#c99a6a;}
+  .b.trust .fill{background:#7d93a8;}
+
+  .stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px 6px;position:relative;touch-action:pan-y;}
+  .card{will-change:transform;}
+  .who{font-size:11.5px;letter-spacing:.2em;color:#a4967f;margin-bottom:10px;}
+  .say{font-size:17px;line-height:1.85;max-width:420px;}
+  .say em{font-style:normal;color:#8a7050;}
+  .hint{position:absolute;top:6px;font-size:11px;color:#b8ab92;letter-spacing:.16em;transition:opacity .2s;}
+  .hint.l{left:4px;} .hint.r{right:4px;}
+
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+  .opt{
+    border:1px solid var(--line);background:#fbf7ec;border-radius:2px;padding:11px 12px;
+    font-family:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;
+    line-height:1.5;transition:transform .12s,background .12s;
+  }
+  .opt:hover{background:#fff;transform:translateY(-1px);}
+  .opt small{display:block;margin-top:5px;font-size:10.5px;color:#a4967f;letter-spacing:.04em;}
+
+  .log{margin-top:14px;border-top:1px dashed var(--line);padding-top:9px;max-height:74px;overflow:auto;font-size:11.5px;color:#8b7b63;line-height:1.75;}
+  .log div{padding:1px 0;}
+
+  #over{position:fixed;inset:0;background:rgba(30,24,16,.62);display:none;align-items:center;justify-content:center;padding:18px;z-index:9;}
+  #over.on{display:flex;}
+  #box{width:min(460px,100%);max-height:86vh;overflow:auto;background:#f8f2e4;border-radius:3px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3);}
+  #box h2{margin:0 0 6px;font-size:19px;letter-spacing:.1em;}
+  #box .sub{font-size:11.5px;color:#a4967f;letter-spacing:.1em;margin-bottom:12px;}
+  #box p{font-size:13.5px;line-height:1.8;margin:0 0 10px;}
+  #box button{width:100%;margin-top:8px;padding:12px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:13px;cursor:pointer;}
+
+  @media (max-width:440px){
+    body{padding:10px 6px;}
+    .book{padding:16px 14px 16px 30px;min-height:min(680px,92vh);}
+    .book:before{left:18px;} .book:after{left:22px;}
+    .hd h1{font-size:17px;}
+    .bars{grid-template-columns:repeat(2,1fr);}
+    .say{font-size:15.5px;}
+    .choices{grid-template-columns:1fr;}
+    .opt{font-size:12.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="book">
+  <div class="hd">
+    <h1>小何的一百天</h1>
+    <div class="day"><span id="day">第 1 天</span> · <span id="age">十七岁</span></div>
+  </div>
+
+  <div class="bars">
+    <div class="b"><span>枪法</span><span class="track"><i class="fill" id="fAim"></i></span><b id="vAim">40</b></div>
+    <div class="b"><span>战术</span><span class="track"><i class="fill" id="fIq"></i></span><b id="vIq">40</b></div>
+    <div class="b mood"><span>心态</span><span class="track"><i class="fill" id="fMood"></i></span><b id="vMood">55</b></div>
+    <div class="b trust"><span>信你</span><span class="track"><i class="fill" id="fTrust"></i></span><b id="vTrust">45</b></div>
+    <div class="b"><span>名声</span><span class="track"><i class="fill" id="fFame"></i></span><b id="vFame">20</b></div>
+    <div class="b"><span>钱</span><span class="track"><i class="fill" id="fMoney"></i></span><b id="vMoney">10</b></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="hint l" id="hintL">← 这样</div>
+    <div class="hint r" id="hintR">那样 →</div>
+    <div class="card" id="card">
+      <div class="who" id="who">教练</div>
+      <div class="say" id="say">……</div>
+    </div>
+  </div>
+
+  <div class="choices">
+    <button class="opt" id="optL"></button>
+    <button class="opt" id="optR"></button>
+  </div>
+
+  <div class="log" id="log"></div>
+</div>
+
+<div id="over"><div id="box">
+  <h2 id="oT"></h2>
+  <div class="sub" id="oS"></div>
+  <div id="oB"></div>
+  <button id="again">再来一百天</button>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = 'hundred-save-v1';
+
+var DEF = {day:1, aim:40, iq:40, mood:55, trust:45, fame:20, money:10, ep:0, log:[], over:false,
+           deck:[], seen:{}};
+
+var S = load() || JSON.parse(JSON.stringify(DEF));
+function load(){ try{ var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* 卡池：[左选项, 右选项]，每张卡 {id, day 条件, who, text, l:{t:'',e:{},log:''}, r:{...}, need:S=>bool} */
+var CARDS = [
+  {id:'coach', who:'教练', text:'「他手腕不稳，你要不要给他加一组？」',
+   l:{t:'加，今晚就加', e:{aim:5, mental:-4, trust:-3}, log:'加练到十一点，他手抖着回去睡'},
+   r:{t:'先不加，他还小', e:{mental:4, trust:3}, log:'你说他还小，教练皱了皱眉'}},
+
+  {id:'mother', who:'他妈', text:'电话里问：「他到底还有没有机会？」',
+   l:{t:'「有，再给我两个月」', e:{mental:3, money:-2}, log:'你替他把话说满了'},
+   r:{t:'「我不敢保证」', e:{mental:-2, trust:2}, log:'你说实话，他妈沉默了很久'}},
+
+  {id:'teammate', who:'阿彪', text:'「为什么他能上我不能上？」',
+   l:{t:'「因为他现在更敢打」', e:{trust:4, teamMate:-5, mental:-2}, log:'你把话说白了，更衣室安静了三天'},
+   r:{t:'「下赛季有你」', e:{teamMate:5, trust:-2}, log:'你给了他一个谁都不信的承诺'}},
+
+  {id:'live', who:'直播间', text:'弹幕在问他为什么打得这么怂。',
+   l:{t:'让他自己念出来', e:{mental:-6, fame:6}, log:'他把那条弹幕一个字一个字念了出来'},
+   r:{t:'你替他关了直播', e:{mental:4, fame:-4, trust:2}, log:'你按掉了推流，他愣了半天'}},
+
+  {id:'sleep', who:'夜里两点', text:'训练室还亮着灯，他在看自己那场的录像。',
+   l:{t:'陪他看完', e:{aim:2, iq:3, mental:-3, fat:4}, log:'你陪他看到第四遍，他说「我知道错在哪了」'},
+   r:{t:'关灯让他睡', e:{mental:3, fat:-4}, log:'你说睡觉也是训练，他把椅子推回去'}},
+
+  {id:'offer', who:'经理', text:'「把他挂到转会名单上，能换一笔钱。」',
+   l:{t:'不卖', e:{trust:3, money:-3, mental:2}, log:'你跟经理说这个人不换'},
+   r:{t:'卖了也好', e:{money:12, mental:-6, trust:-6}, log:'你签了字，他第二天把包收好了'}},
+
+  {id:'wrong', who:'比赛第 12 局', text:'他一个身位冲出去，送掉了关键枪。',
+   l:{t:'当场叫暂停骂醒他', e:{aim:3, mental:-5, trust:-3}, log:'你在暂停里说了重话，他点头点得很用力'},
+   r:{t:'一句话不说，打完再说', e:{mental:2, trust:4}, log:'你什么都没讲，他反倒自己想明白了'}},
+
+  {id:'gift', who:'他的生日', text:'队友在凑钱。',
+   l:{t:'掏钱，办一顿', e:{money:-2, teamMate:6, mental:3}, log:'那顿饭吃到十二点，没人提比赛'},
+   r:{t:'算了，明天有训练', e:{mental:-1, teamMate:-3}, log:'第二天谁也没提生日'}},
+
+  {id:'doubt', who:'他自己', text:'「教练，我是不是不适合打这个？」',
+   l:{t:'「你不适合，但你还没试完」', e:{mental:5, trust:3}, log:'他笑了一下，说这句话听着像个坑'},
+   r:{t:'「你自己想清楚」', e:{mental:-5, ep:1}, log:'他没再问，第二天来得比谁都早'}},
+
+  {id:'scout', who:'别的队', text:'有人来问他的情况，想挖。',
+   l:{t:'替他挡下来', e:{trust:3, mental:2}, log:'你把人挡在门外，说他还不到时候'},
+   r:{t:'让他自己谈', e:{fame:4, mental:-2, money:4}, log:'他自己去谈了，回来没说话'}},
+
+  {id:'injury', who:'队医', text:'他手腕有劳损，建议停三天。',
+   l:{t:'停，命要紧', e:{fat:-6, aim:-2, mental:2}, log:'停了三天，他每天坐旁边看'},
+   r:{t:'打完这场再说', e:{aim:3, fat:6, mental:-3}, log:'他缠着胶布上了场'}},
+
+  {id:'friend', who:'红烧', text:'他收到条消息，看完脸色不对。',
+   l:{t:'问一句是谁', e:{mental:3, trust:2}, log:'他给你看了半屏，剩下的自己删了'},
+   r:{t:'装作没看见', e:{mental:-2}, log:'你假装没注意，他反而更安静了'}},
+
+  {id:'money', who:'他妈', text:'家里要交一笔钱。',
+   l:{t:'你私下垫上', e:{money:-8, mental:4}, log:'钱是悄悄打过去的，他后来知道了'},
+   r:{t:'让他自己想办法', e:{money:0, mental:-4, ep:1}, log:'他接了半个月私活，训练差点迟到'}},
+
+  {id:'coachfight', who:'主教练', text:'「你护他护得太过了。」',
+   l:{t:'顶回去', e:{trust:-3, mental:3}, log:'你把话顶回去，会议室没人吭声'},
+   r:{t:'认了', e:{trust:3, teamMate:-2}, log:'你认了，回去又去看了他一遍'}},
+
+  {id:'exam', who:'家里', text:'他爸妈想让他回去念书。',
+   l:{t:'劝他留下', e:{mental:-3, trust:4}, log:'你劝了三回，他留下了'},
+   r:{t:'让他自己决定', e:{mental:5, trust:2}, log:'他说再打一年，就一年'}},
+
+  {id:'win', who:'赛场', text:'赢了，他一整晚都在重复自己那一枪。',
+   l:{t:'让他享受', e:{mental:5, fame:3, fat:3}, log:'那晚他一直在笑，你也笑了'},
+   r:{t:'立刻复盘', e:{iq:4, mental:-3}, log:'复盘到一点，他说「我知道了」，眼神已经空了'}},
+
+  {id:'lose', who:'赛场', text:'输了，他在更衣室坐着不动。',
+   l:{t:'陪着他坐着', e:{mental:4, trust:3}, log:'你陪他坐了很久，一句话也没说'},
+   r:{t:'拉他去加练', e:{aim:4, mental:-6}, log:'他练到吐了，说还能再来'}},
+
+  {id:'media', who:'采访', text:'记者问他怎么看待「天赋不够」这句话。',
+   l:{t:'让他自己答', e:{fame:5, mental:-2, ep:1}, log:'他答得很生硬，但没躲'},
+   r:{t:'替他答', e:{fame:-3, mental:3}, log:'你替他挡了，回去他也没说什么'}},
+
+  {id:'otherguy', who:'替补', text:'替补最近状态很好，要不要换他上？',
+   l:{t:'换一场试试', e:{teamMate:4, mental:-5, trust:-2}, log:'他在看台上看完一整场'},
+   r:{t:'不换', e:{mental:3, teamMate:-4, trust:3}, log:'你没换，替补摔了门'}},
+
+  {id:'ghost', who:'深夜', text:'他自己在训练室对着墙练压枪，屋里没开灯。',
+   l:{t:'把灯打开再走', e:{mental:2}, log:'你开了灯，没说话，走了'},
+   r:{t:'坐下来陪他数弹孔', e:{aim:3, mental:1, fat:3}, log:'你们数到四百多，他说够了'}},
+
+  {id:'phone', who:'手机', text:'他半夜发了一句：「教练，我不想让家里人失望。」',
+   l:{t:'回他一句实话', e:{mental:4, trust:3}, log:'你打了三行又删了，最后只发「我知道」'},
+   r:{t:'不回，等明天当面说', e:{mental:-3}, log:'第二天他什么也没提'}},
+
+  {id:'rank', who:'榜单', text:'月度榜单一出，他排在中游。',
+   l:{t:'把榜单贴出来', e:{aim:3, mental:-4}, log:'榜单贴在门口，他每天进门都看那一眼'},
+   r:{t:'不贴', e:{mental:3, trust:2}, log:'你没贴，他反而自己去找了'}},
+
+  {id:'party', who:'队友', text:'周五他们想出去玩一晚，问他去不去。',
+   l:{t:'放他走，你也去', e:{mental:6, teamMate:5, aim:-2, fat:3}, log:'那晚他唱了两首歌，跑调跑到所有人笑'},
+   r:{t:'明天有训练', e:{aim:2, mental:-4, teamMate:-3}, log:'他没去，训练时也不说话'}},
+
+  {id:'stat', who:'数据组', text:'数据说他「反应够，选择慢」。',
+   l:{t:'专门给他做选择训练', e:{iq:5, mental:-2}, log:'你让数据组每天给他出十道判断题'},
+   r:{t:'先不管，练枪更实在', e:{aim:3, iq:-1}, log:'你选了练枪，选择那件事就先放着'}},
+
+  {id:'friend2', who:'红烧', text:'她来看了一场，坐在最后一排。',
+   l:{t:'安排他赛后见一面', e:{mental:6, trust:2}, log:'他跑出去十分钟，回来脸红着'},
+   r:{t:'比赛日不谈这个', e:{mental:-3, ep:1}, log:'他没出去，回头看了一次看台'}},
+
+  {id:'quit', who:'他自己', text:'「我想休息一个月。」',
+   l:{t:'准了', e:{mental:8, aim:-3, fat:-4}, log:'他走了二十天，回来带了家乡的橘子'},
+   r:{t:'不行，名单在即', e:{mental:-8, trust:-3}, log:'他留下了，但那一个月话很少'}},
+
+  {id:'dinner', who:'他妈', text:'她做了饭送来，说「你们也累了」。',
+   l:{t:'一起吃', e:{mental:5, money:-1}, log:'四个人围着一张小桌子，他妈说这比奖状好'},
+   r:{t:'训练重要，让她先回', e:{aim:2, mental:-4, trust:-2}, log:'她把饭放下就走了，走得很快'}},
+
+  {id:'rival', who:'对手', text:'对位那个人在采访里点了他的名。',
+   l:{t:'把那段话放给他看', e:{aim:3, mental:-2, fame:2}, log:'他看完只说了两个字：好的'},
+   r:{t:'不让他知道', e:{mental:2}, log:'他还是知道了，但是从别人嘴里'}},
+
+  {id:'tryout', who:'上面', text:'一线队要抽人去试训，你的二队有两个名额。',
+   l:{t:'推他去', e:{fame:6, mental:-3, trust:4}, log:'他试训了三天，回来晒黑了一点'},
+   r:{t:'先让别人去', e:{mental:2, trust:-2}, log:'你把机会给了别人，他没问为什么'}},
+
+  {id:'night', who:'夜里', text:'他在楼下抽烟，看见你，把烟藏到背后。',
+   l:{t:'什么也没说，陪他站一会', e:{mental:4, trust:2}, log:'你们站着，谁也没提烟'},
+   r:{t:'训他一句', e:{mental:-3, fat:-2}, log:'他把烟掐了，说再也不抽'}},
+
+  {id:'ep', who:'凌晨三点', text:'你在回放里发现：他自己想通了一个点位。',
+   l:{t:'记在本子上，明天夸他', e:{mental:4, ep:1}, log:'你把这件事写进了自己的本子'},
+   r:{t:'当面对他说', e:{mental:6, trust:4}, log:'你当面说了，他耳朵红了'}}
+];
+
+/* 每张卡都用，加上随机噪声，尽量不重复出同一张 */
+
+var CI = {}; CARDS.forEach(function(c){ CI[c.id] = c; });
+
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function pick(){
+  // 没出现过的优先，全出过就按天权重随机
+  var pool = CARDS.filter(function(c){ return !S.seen[c.id]; });
+  if (!pool.length) pool = CARDS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function now(){ return S.cur && CI[S.cur] ? CI[S.cur] : null; }
+
+function draw(){
+  if (S.over) return;
+  var c = pick();
+  S.cur = c.id;
+  document.getElementById('who').textContent = c.who;
+  document.getElementById('say').innerHTML = c.text;
+  document.getElementById('optL').innerHTML = c.l.t + (c.l.sub ? '<small>' + c.l.sub + '</small>' : '');
+  document.getElementById('optR').innerHTML = c.r.t + (c.r.sub ? '<small>' + c.r.sub + '</small>' : '');
+  render();
+}
+
+var ALIAS = {mental:'mood', teamMate:'trust', fat:'mood'};
+function apply(e){
+  for (var k in e){
+    if (k === 'ep'){ S.ep += e[k]; continue; }
+    var key = ALIAS[k] || k;
+    if (S[key] === undefined) continue;
+    S[key] = clamp(S[key] + e[k]);
+  }
+}
+function choose(side){
+  if (S.over) return;
+  var c = now(); if (!c) return;
+  var o = side === 'l' ? c.l : c.r;
+  apply(o.e || {});
+  if (o.log) S.log.push({d:S.day, t:o.log});
+  if (o.con) o.con(S);
+  S.seen[c.id] = 1;
+  // 一天过完，身上的东西会掉：压力是每天攒的，钱是每天烧的
+  S.mood = clamp(S.mood - 0.5);
+  S.money = Math.max(0, S.money - 0.5);
+  S.log = S.log.slice(-80);
+  S.day++;
+  save();
+  if (checkEnd()) return;
+  draw(); save();
+}
+
+function checkEnd(){
+  var why = null;
+  if (S.mood <= 0) why = 'drop';        // 心态垮了
+  else if (S.trust <= 0) why = 'gone';  // 他不信你了
+  else if (S.day > 100) why = 'end';
+  if (!why) return false;
+  S.over = true; save(); ending(why); return true;
+}
+
+function score(){
+  var raw = S.aim * 0.3 + S.iq * 0.25 + S.mood * 0.15 + S.trust * 0.15 + S.fame * 0.1 + S.ep * 2.5;
+  // 偏科要罚：心态或信任掉到 45 以下，前面练得再好也白搭
+  if (S.mood < 45) raw -= (45 - S.mood) * 1.1;
+  if (S.trust < 45) raw -= (45 - S.trust) * 0.9;
+  return Math.round(Math.max(0, raw));
+}
+
+function ending(why){
+  var sc = score(), t, sub, body;
+  sub = '一百天 · 分数 ' + sc + ' · 悟出 ' + S.ep + ' 次';
+  if (why === 'drop'){
+    t = '他停下来了';
+    body = '<p>最后那几天他不再问「我打得怎么样」，只问「今天几点结束」。</p>'+
+           '<p>一百天没走完。<b>没人怪你</b>——但你记得他第一次进训练室那天，把包放在门口，怕挡着别人。</p>';
+  } else if (why === 'gone'){
+    t = '他把包收好了';
+    body = '<p>他没吵，也没哭。把柜子里的胶布、护腕、那张写着他名字的纸一张张收进包里。</p>'+
+           '<p>走之前他跟你说了句「谢谢教练」。<b>你听出来那不是谢。</b></p>';
+  } else if (sc >= 74){
+    t = '他留在了名单上';
+    body = '<p>一百天。他从名单上铅笔写的第七行，变成了打印出来的第三行。</p>'+
+           '<p>后来有人在采访里问他「天赋够不够」，他说：<b>「有人愿意每天陪我把一件事做一百遍。」</b></p>';
+  } else if (sc >= 56){
+    t = '他还在这条路上';
+    body = '<p>他没进首发，也没被退回去。队里留了他，位置是替补，工资不高。</p>'+
+           '<p>但他每天还是最早到训练室的那个。你把这件事记在本子上，写的是：<b>还在走。</b></p>';
+  } else {
+    t = '他回去念书了';
+    body = '<p>一百天结束，名单上没有他。他把东西收好，说想回去把高三念完。</p>'+
+           '<p>你送他到门口，他回头笑了一下，那个笑<b>不像是输的人</b>。</p>';
+  }
+  document.getElementById('oT').textContent = t;
+  document.getElementById('oS').textContent = sub;
+  document.getElementById('oB').innerHTML = body +
+    '<p style="font-size:11.5px;color:#a4967f">枪法 ' + S.aim + ' · 战术 ' + S.iq + ' · 心态 ' + S.mood +
+    ' · 信你 ' + S.trust + ' · 名声 ' + S.fame + '</p>';
+  document.getElementById('over').classList.add('on');
+}
+
+function render(){
+  var m = {aim:['fAim','vAim'], iq:['fIq','vIq'], mood:['fMood','vMood'],
+           trust:['fTrust','vTrust'], fame:['fFame','vFame'], money:['fMoney','vMoney']};
+  for (var k in m){
+    document.getElementById(m[k][0]).style.width = Math.max(2, S[k]) + '%';
+    document.getElementById(m[k][1]).textContent = Math.round(S[k]);
+  }
+  document.getElementById('day').textContent = '第 ' + Math.min(S.day, 100) + ' 天';
+  document.getElementById('age').textContent = (17 + Math.floor((S.day - 1) / 365)) + ' 岁';
+  var lg = document.getElementById('log');
+  lg.innerHTML = S.log.slice(-3).map(function(o){ return '<div>D' + o.d + ' ' + o.t + '</div>'; }).join('');
+  lg.scrollTop = lg.scrollHeight;
+}
+
+document.getElementById('optL').onclick = function(){ choose('l'); };
+document.getElementById('optR').onclick = function(){ choose('r'); };
+againFn = function(){
+  localStorage.removeItem(KEY);
+  S = JSON.parse(JSON.stringify(DEF));
+  document.getElementById('over').classList.remove('on');
+  draw(); save();
+};
+document.getElementById('again').onclick = againFn;
+document.addEventListener('keydown', function(e){
+  if (e.key === 'ArrowLeft') choose('l');
+  if (e.key === 'ArrowRight') choose('r');
+});
+
+/* 滑动：手机上左右划 */
+(function(){
+  var st = document.getElementById('stage'), card = document.getElementById('card');
+  var x0 = null, dx = 0;
+  function down(e){ x0 = (e.touches ? e.touches[0].clientX : e.clientX); dx = 0; card.style.transition = 'none'; }
+  function move(e){
+    if (x0 == null) return;
+    var x = (e.touches ? e.touches[0].clientX : e.clientX);
+    dx = x - x0;
+    card.style.transform = 'translateX(' + dx * 0.5 + 'px) rotate(' + dx * 0.01 + 'deg)';
+  }
+  function up(){
+    if (x0 == null) return;
+    card.style.transition = 'transform .18s';
+    card.style.transform = '';
+    var d = dx; x0 = null;
+    if (d > 60) choose('r');
+    else if (d < -60) choose('l');
+  }
+  st.addEventListener('mousedown', down); st.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', up);
+  st.addEventListener('touchstart', down, {passive:true});
+  st.addEventListener('touchmove', move, {passive:true});
+  st.addEventListener('touchend', up);
+})();
+
+/* ——— 开场：第一次打开才出现 ——— */
+var INTRO = [
+  {t:'一百天', s:'从今天算起', b:'<p>你手上只有一个孩子：十七岁，二队，名字写在名单最后一行。</p><p>接下来一百天，你每天只做一个决定。</p>'},
+  {t:'六个数字', s:'看清楚它们', b:'<p><b>枪法、战术</b>练得出来；<b>心态、信你</b>是攒出来的，掉下去很快。</p><p>名声和钱能换东西，也能把人换走。</p>'},
+  {t:'他也会累', s:'每天都在掉', b:'<p>每一天过完，心态都会往下走一点。他自己扛不住的时候，你得让他歇。</p><p>倒数第一格是「悟出」——那些他自己想通的瞬间。它比枪法值钱。</p>'}
+];
+var introDone = false;
+function showIntro(i){
+  var g = INTRO[i], last = i === INTRO.length - 1;
+  document.getElementById('oT').textContent = g.t;
+  document.getElementById('oS').textContent = g.s;
+  document.getElementById('oB').innerHTML = g.b;
+  document.getElementById('again').textContent = last ? '开始第一天' : '继续';
+  document.getElementById('again').onclick = function(){
+    if (last){ introDone = true; document.getElementById('over').classList.remove('on');
+      document.getElementById('again').textContent = '再来一百天';
+      document.getElementById('again').onclick = againFn; draw(); save(); }
+    else showIntro(i + 1);
+  };
+  document.getElementById('over').classList.add('on');
+}
+var againFn;
+
+if (S.over) ending('end');
+else if (!localStorage.getItem('hundred-intro-v1') && S.day === 1 && !S.log.length){
+  try{ localStorage.setItem('hundred-intro-v1','1'); }catch(e){}
+  draw(); showIntro(0);
+} else draw();
+save();
+})();
+</script>
+</body>
+</html>
