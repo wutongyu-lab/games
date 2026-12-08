@@ -118,7 +118,7 @@ var LEVELS = [
 
 var WALL = 16;
 var FLOOR = H - 16;
-var DROP_Y = 62;
+var DROP_Y = 92;
 var OVER_Y = 118;
 var GRAV = 1500;
 var REST = 0.12;
@@ -383,7 +383,9 @@ function step(dt){
     // 只有「已经落过线以下、又被人挤回线上」的球才算真的堆满了。
     if (b.y + b.r >= OVER_Y) b.grounded = true;
     if (b.grounded && b.y + b.r < OVER_Y){ gameOver(); return; }
-    if (b.life > 0.5 && b.y - b.r < OVER_Y) danger = true;
+    // 刚生成的那几颗本来就在线上面（出球点在 62，线在 118），
+    // 不能因为「它还没落下去」就判危险——只有落过线的才算。
+    if (b.grounded && b.life > 0.5 && b.y - b.r < OVER_Y) danger = true;
   }
   overTimer = danger ? overTimer + dt : Math.max(0, overTimer - dt * 2);
   if (overTimer > 1.1) gameOver();
