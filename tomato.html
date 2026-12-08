@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>合成番茄</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%,#241512 0%,#171010 45%,#0c0a0a 100%);
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-tap-highlight-color:transparent;user-select:none;color:#F4EAE2}
+  #wrap{position:relative;width:100%;height:100%;display:flex;
+    align-items:center;justify-content:center}
+  #stage{position:relative;border-radius:26px;overflow:hidden;
+    background:linear-gradient(180deg,#211413 0%,#150e0d 100%);
+    border:1px solid rgba(255,138,108,.16);
+    box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.4),
+      inset 0 1px 0 rgba(255,190,170,.08)}
+  canvas{display:block;touch-action:none}
+  #hud{position:absolute;left:0;right:0;top:0;padding:16px 20px;
+    display:flex;justify-content:space-between;align-items:flex-start;
+    pointer-events:none}
+  #hud .big{font-size:40px;font-weight:800;line-height:.95;letter-spacing:-1px;
+    color:#FFF3EC;text-shadow:0 0 18px rgba(255,92,60,.45)}
+  #hud .score{transition:transform .18s ease,color .18s ease}
+  #hud .score.pop{transform:scale(1.14);color:#FFC9B4}
+  #hud .sub{font-size:11px;color:#A2837B;margin-top:8px;letter-spacing:2px}
+  #stage2{font-size:10.5px;color:#8E7168;margin-top:5px;letter-spacing:1px}
+  #toast{position:absolute;left:0;right:0;top:46%;text-align:center;pointer-events:none;
+    font-size:19px;font-weight:800;letter-spacing:3px;color:#FFD9C2;
+    text-shadow:0 0 22px rgba(255,110,60,.75);opacity:0;transition:opacity .4s ease}
+  #toast.on{opacity:1}
+  #combo{font-size:13px;font-weight:700;color:#FFB58A;margin-top:6px;height:18px;
+    opacity:0;transition:opacity .25s ease;text-shadow:0 0 12px rgba(255,120,70,.6)}
+  #hud .r{text-align:right}
+  #hud .r .big{font-size:22px;color:#C9A79C;font-weight:700;text-shadow:none}
+  #nextbox{display:flex;align-items:center;gap:8px;margin-top:18px}
+  #nextbox canvas{width:26px;height:26px;border-radius:50%;
+    box-shadow:0 0 14px rgba(255,92,60,.35)}
+  #nextbox span{font-size:11px;color:#A2837B;letter-spacing:1px}
+  #over{position:absolute;inset:0;display:none;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;text-align:center;
+    background:radial-gradient(90% 70% at 50% 40%,rgba(40,18,15,.94),rgba(10,8,8,.96));
+    backdrop-filter:blur(3px)}
+  #over h2{margin:0;font-size:15px;font-weight:600;letter-spacing:3px;color:#C9A79C}
+  #over b{font-size:76px;line-height:1;color:#FF6A4A;
+    text-shadow:0 0 34px rgba(255,90,60,.55);font-weight:800}
+  #over p{margin:0;color:#8E726B;font-size:13px}
+  button{margin-top:18px;border:0;cursor:pointer;font-family:inherit;
+    font-size:16px;font-weight:800;letter-spacing:2px;color:#2A0F0A;
+    padding:15px 46px;border-radius:999px;
+    background:linear-gradient(180deg,#FF8A63,#F2522F);
+    box-shadow:0 12px 30px rgba(242,82,47,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+  button:active{transform:translateY(2px)}
+  #hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;
+    font-size:12px;color:#7E6660;letter-spacing:1px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div><div class="big score" id="score">0</div><div class="sub">分数</div>
+      <div id="stage2">第 1 段 · 落下的球越来越大</div>
+      <div id="combo"></div></div>
+    <div class="r">
+      <div class="big" id="best">0</div><div class="sub">最高</div>
+      <div id="nextbox"><canvas id="nx" width="52" height="52"></canvas><span>下一个</span></div>
+    </div>
+  </div>
+  <div id="over">
+    <h2>番茄堆到顶了</h2>
+    <b id="final">0</b>
+    <p>再来一罐</p>
+    <button id="again">再来一次</button>
+  </div>
+  <div id="toast"></div>
+  <div id="hint">移动鼠标选位置，点击落下</div>
+</div></div>
+<script>
+(function(){
+"use strict";
+
+var W = 460, H = 760;
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+var nx = document.getElementById('nx');
+var nctx = nx.getContext('2d');
+
+function layout(){
+  var maxH = window.innerHeight - 24;
+  var maxW = window.innerWidth - 16;
+  var scale = Math.min(maxH / H, maxW / W, 1.15);
+  var w = Math.round(W * scale), h = Math.round(H * scale);
+  cv.style.width = w + 'px';
+  cv.style.height = h + 'px';
+  var dpr = Math.min(2, (window.devicePixelRatio || 1) * Math.max(1, scale));
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var st = document.getElementById('stage');
+  st.style.width = w + 'px';
+  st.style.height = h + 'px';
+  ctx.imageSmoothingEnabled = true;
+}
+window.addEventListener('resize', layout);
+
+var LEVELS = [
+  {r: 15, a: '#A8C24A', b: '#75901F', gr: 'rgba(168,194,74,.45)', name: '芽'},
+  {r: 22, a: '#F2D65A', b: '#CBA223', gr: 'rgba(242,214,90,.45)', name: '花'},
+  {r: 30, a: '#DCE477', b: '#A9B938', gr: 'rgba(220,228,119,.40)', name: '青果'},
+  {r: 39, a: '#FF9A52', b: '#D9661F', gr: 'rgba(255,154,82,.45)', name: '半熟'},
+  {r: 50, a: '#FF6442', b: '#C22E17', gr: 'rgba(255,100,66,.55)', name: '熟番茄'},
+  {r: 62, a: '#F04730', b: '#A51F10', gr: 'rgba(240,71,48,.55)', name: '大番茄'},
+  {r: 78, a: '#DC2E1D', b: '#7E150A', gr: 'rgba(220,46,29,.60)', name: '番茄王'},
+  {r: 96, a: '#B41E12', b: '#580C04', gr: 'rgba(180,30,18,.65)', name: '番茄山'}
+];
+
+var WALL = 16;
+var FLOOR = H - 16;
+var DROP_Y = 62;
+var OVER_Y = 118;
+var GRAV = 1500;
+var REST = 0.12;
+var FRICTION = 0.985;
+
+var bodies = [];
+var score = 0;
+var best = +(localStorage.getItem('tomato-best') || 0);
+var dropX = W / 2;
+window.__dbg = function(){ return (typeof bodies !== 'undefined') ? bodies.map(function(b){ return {x:Math.round(b.x), y:Math.round(b.y), r:b.r, lv:b.lv, vy:Math.round(b.vy||0)}; }) : []; };
+var curLevel = 0;
+var nextLevel = 0;
+var dead = false;
+var overTimer = 0;
+var mergeCount = 0;
+var combo = 0, comboLast = 0, comboHide = 0;
+var lastStageShown = 1;
+function toast(txt, ms){
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = txt;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('on'); }, ms || 1200);
+}
+
+function stageOf(){
+  var t = score / 2200;
+  if (t < 0.2) return 1;
+  if (t < 0.5) return 2;
+  if (t < 0.8) return 3;
+  return 4;
+}
+function crowd(){
+  // 已占用的高度比例：0 = 空，1 = 顶到虚线
+  var top = FLOOR;
+  for (var i = 0; i < bodies.length; i++){
+    var t = bodies[i].y - bodies[i].r;
+    if (t < top) top = t;
+  }
+  return (FLOOR - top) / (FLOOR - OVER_Y);
+}
+function pickNext(){
+  // 分数越高，出来的球越大、小芽越少——这是难度往上走的路。
+  // 但快满的时候会把小芽放回来：难度不能变成"必死"，得留一条活路。
+  var pool;
+  if (crowd() > 0.62){
+    pool = [0,0,0,0,1,1];
+  } else {
+    var pools = [
+      [0,0,0,1,1,2],
+      [0,0,1,1,2,2],
+      [0,1,1,2,2,2],
+      [0,1,2,2,2,2]
+    ];
+    pool = pools[stageOf() - 1];
+  }
+  return pool[(Math.random() * pool.length) | 0];
+}
+
+function spawn(level, x, y){
+  var L = LEVELS[level] || LEVELS[0];
+  x = Math.max(WALL + L.r + 1, Math.min(W - WALL - L.r - 1, x));
+  y = Math.min(FLOOR - L.r - 1, Math.max(y, L.r));
+  return {x:x, y:y, vx:0, vy:0, r:L.r, lv:level, merged:false, life:0, pop:0};
+}
+
+function reset(){
+  bodies = [];
+  score = 0;
+  dead = false;
+  overTimer = 0;
+  mergeCount = 0;
+  combo = 0; comboLast = 0; comboHide = 0;
+  lastStageShown = 1;
+  curLevel = pickNext();
+  nextLevel = pickNext();
+  document.getElementById('over').style.display = 'none';
+  document.getElementById('hint').style.display = 'block';
+  syncHud();
+  drawNext();
+}
+
+function showCombo(c, gain){
+  var el = document.getElementById('combo');
+  if (!el) return;
+  if (c >= 2){
+    el.textContent = '连锁 ×' + c + '  +' + gain;
+    el.style.opacity = '1';
+    comboHide = performance.now() + 900;
+  }
+}
+function pulse(){
+  var el = document.getElementById('score');
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+}
+
+function syncHud(){
+  document.getElementById('score').textContent = score;
+  var st = stageOf();
+  var tag = document.getElementById('stage2');
+  if (tag) tag.textContent = '第 ' + st + ' 段 · 落下的球越来越大';
+  if (st > lastStageShown){
+    lastStageShown = st;
+    toast('第 ' + st + ' 段 · 球变大了一档', 1300);
+  }
+  document.getElementById('best').textContent = best;
+  drawNext();
+}
+
+function drawNext(){
+  var dpr = 2;
+  nctx.setTransform(1,0,0,1,0,0);
+  nctx.clearRect(0,0,nx.width,nx.height);
+  var L = LEVELS[nextLevel];
+  var c = nx.width / 2, rad = nx.width * 0.36;
+  var g = nctx.createRadialGradient(c - rad*0.4, c - rad*0.45, rad*0.1, c, c, rad*1.2);
+  g.addColorStop(0, L.a); g.addColorStop(0.6, L.b); g.addColorStop(1, shade(L.b, -0.3));
+  nctx.beginPath(); nctx.arc(c, c, rad, 0, 6.2832);
+  nctx.fillStyle = g; nctx.fill();
+  nctx.beginPath();
+  nctx.ellipse(c - rad*0.35, c - rad*0.4, rad*0.26, rad*0.16, -0.5, 0, 6.2832);
+  nctx.fillStyle = 'rgba(255,255,255,.55)'; nctx.fill();
+}
+
+function drop(){
+  if (dead) return;
+  bodies.push(spawn(curLevel, dropX, DROP_Y));
+  curLevel = nextLevel;
+  nextLevel = pickNext();
+  document.getElementById('hint').style.display = 'none';
+  syncHud();
+}
+
+function pos(e){
+  var r = cv.getBoundingClientRect();
+  var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+  var k = W / r.width;
+  return cx * k;
+}
+function validX(x){
+  // 鼠标事件里的坐标偶尔会算飞（合成事件、缩放、画布被移动），
+  // 落在画布之外就当作没看见，沿用上一次的落点，不要硬夹到墙边。
+  return x >= 0 && x <= W;
+}
+cv.addEventListener('pointermove', function(e){
+  var x = pos(e);
+  if (!validX(x)) return;
+  var L = LEVELS[curLevel];
+  dropX = Math.max(WALL + L.r + 2, Math.min(W - WALL - L.r - 2, x));
+});
+cv.addEventListener('pointerdown', function(e){
+  var x = pos(e);
+  var L = LEVELS[curLevel];
+  if (validX(x)) {
+    dropX = Math.max(WALL + L.r + 2, Math.min(W - WALL - L.r - 2, x));
+  }
+  drop();
+});
+document.getElementById('again').addEventListener('click', reset);
+
+// 键盘也能玩：左右移动落点，空格落下。
+// 鼠标事件在某些环境里坐标会算飞，键盘这条路最稳。
+document.addEventListener('keydown', function(e){
+  if (dead && (e.key === ' ' || e.key === 'Enter')) { return; }
+  var L = LEVELS[curLevel];
+  var lo = WALL + L.r + 2;
+  var hi = W - WALL - L.r - 2;
+  var step = Math.max(12, Math.round((W - 2 * WALL) / 24));
+  if (e.key === 'ArrowLeft') {
+    dropX = Math.max(lo, dropX - step);
+    e.preventDefault();
+  } else if (e.key === 'ArrowRight') {
+    dropX = Math.min(hi, dropX + step);
+    e.preventDefault();
+  } else if (e.key === ' ' || e.key === 'Enter') {
+    drop();
+    e.preventDefault();
+  }
+});
+
+function step(dt){
+  if (dead) return;
+  var i, j, b;
+  for (i = 0; i < bodies.length; i++){
+    b = bodies[i];
+    b.vy += GRAV * dt;
+    b.vx *= FRICTION;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.life += dt;
+    if (b.pop > 0) b.pop = Math.max(0, b.pop - dt * 4.5);
+  }
+
+  for (var it = 0; it < 4; it++){
+    for (i = 0; i < bodies.length; i++){
+      for (j = i + 1; j < bodies.length; j++){
+        var A = bodies[i], B = bodies[j];
+        var dx = B.x - A.x, dy = B.y - A.y;
+        var d2 = dx * dx + dy * dy;
+        var rr = A.r + B.r;
+        if (d2 === 0 || d2 >= rr * rr) continue;
+        var d = Math.sqrt(d2);
+        var nx2 = dx / d, ny = dy / d;
+        var overlap = rr - d;
+
+        if (A.lv === B.lv && A.lv < LEVELS.length - 1 && !A.merged && !B.merged){
+          A.merged = true; B.merged = true;
+          var nlv = A.lv + 1;
+          var nb = spawn(nlv, (A.x + B.x) / 2, (A.y + B.y) / 2);
+          nb.vy = -60;
+          nb.pop = 1;
+          bodies.push(nb);
+          A.dead = true; B.dead = true;
+          var nowT = performance.now();
+          combo = (nowT - comboLast < 720) ? combo + 1 : 1;
+          comboLast = nowT;
+          var mult = Math.min(3, 1 + Math.max(0, combo - 1) * 0.5);
+          var gain = Math.round((nlv + 1) * 10 * mult);
+          score += gain;
+          mergeCount++;
+          showCombo(combo, gain);
+          if (nlv === LEVELS.length - 1) score += 400;
+          if (score > best){ best = score; localStorage.setItem('tomato-best', best); }
+          syncHud();
+          pulse();
+          continue;
+        }
+
+        var push = overlap / 2 + 0.01;
+        A.x -= nx2 * push; A.y -= ny * push;
+        B.x += nx2 * push; B.y += ny * push;
+
+        var va = A.vx * nx2 + A.vy * ny;
+        var vb = B.vx * nx2 + B.vy * ny;
+        if (va - vb > 0){
+          var imp = (va - vb) * (1 + REST) / 2;
+          A.vx -= imp * nx2; A.vy -= imp * ny;
+          B.vx += imp * nx2; B.vy += imp * ny;
+        }
+      }
+    }
+
+    for (i = 0; i < bodies.length; i++){
+      b = bodies[i];
+      if (b.x - b.r < WALL){ b.x = WALL + b.r; if (b.vx < 0) b.vx = -b.vx * REST; }
+      if (b.x + b.r > W - WALL){ b.x = W - WALL - b.r; if (b.vx > 0) b.vx = -b.vx * REST; }
+      if (b.y + b.r > FLOOR){ b.y = FLOOR - b.r; if (b.vy > 0) b.vy = -b.vy * REST; }
+    }
+  }
+
+  for (i = bodies.length - 1; i >= 0; i--){
+    if (bodies[i].dead) bodies.splice(i, 1);
+  }
+
+  var danger = false;
+  for (i = 0; i < bodies.length; i++){
+    b = bodies[i];
+    if (b.y + b.r < OVER_Y){ gameOver(); return; }   // 整颗都跑到线上面了，直接算输
+    if (b.life > 0.5 && b.y - b.r < OVER_Y) danger = true;
+  }
+  overTimer = danger ? overTimer + dt : Math.max(0, overTimer - dt * 2);
+  if (overTimer > 1.1) gameOver();
+}
+
+function gameOver(){
+  dead = true;
+  document.getElementById('final').textContent = score;
+  document.getElementById('over').style.display = 'flex';
+  if (score > best){ best = score; localStorage.setItem('tomato-best', best); }
+  syncHud();
+}
+
+function drawTomato(x, y, r, L){
+  ctx.save();
+  if (r > 28){
+    ctx.shadowColor = L.gr;
+    ctx.shadowBlur = r * 0.75;
+  }
+  // 落影
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * 0.66, r * 0.82, r * 0.20, 0, 0, 6.2832);
+  ctx.fillStyle = 'rgba(0,0,0,.32)';
+  ctx.fill();
+
+  var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.46, r * 0.08,
+                                   x + r * 0.12, y + r * 0.24, r * 1.28);
+  g.addColorStop(0, L.a);
+  g.addColorStop(0.52, L.b);
+  g.addColorStop(1, shade(L.b, -0.38));
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 6.2832);
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  // 底部反光
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0.35, 2.79);
+  ctx.strokeStyle = 'rgba(255,180,150,.18)';
+  ctx.lineWidth = Math.max(1, r * 0.09);
+  ctx.stroke();
+
+  // 高光
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.36, y - r * 0.44, r * 0.25, r * 0.14, -0.55, 0, 6.2832);
+  ctx.fillStyle = 'rgba(255,255,255,.70)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.08, y - r * 0.62, r * 0.10, r * 0.045, -0.5, 0, 6.2832);
+  ctx.fillStyle = 'rgba(255,255,255,.42)';
+  ctx.fill();
+
+  if (r > 16){
+    ctx.save();
+    ctx.translate(x, y - r * 0.84);
+    ctx.fillStyle = '#5C8A31';
+    for (var k = 0; k < 5; k++){
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.30, r * 0.082, (k / 5) * 6.2832, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.085, 0, 6.2832);
+    ctx.fillStyle = '#3F6322';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function shade(hex, k){
+  var n = parseInt(hex.slice(1), 16);
+  var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * (1 + k))));
+  g = Math.max(0, Math.min(255, Math.round(g * (1 + k))));
+  b = Math.max(0, Math.min(255, Math.round(b * (1 + k))));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+function render(){
+  // 背景：暖色光晕 + 暗角
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#241614');
+  bg.addColorStop(0.55, '#160f0e');
+  bg.addColorStop(1, '#0d0a0a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 细点纹，别让中间太空
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,170,140,.045)';
+  for (var gx = WALL + 22; gx < W - WALL - 10; gx += 26){
+    for (var gy = OVER_Y + 26; gy < FLOOR - 10; gy += 26){
+      ctx.beginPath();
+      ctx.arc(gx, gy, 1, 0, 6.2832);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  var glow = ctx.createRadialGradient(W / 2, OVER_Y + 40, 10, W / 2, OVER_Y + 40, W * 0.95);
+  glow.addColorStop(0, 'rgba(255,96,64,.16)');
+  glow.addColorStop(0.5, 'rgba(255,96,64,.05)');
+  glow.addColorStop(1, 'rgba(255,96,64,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // 警戒线
+  ctx.save();
+  ctx.setLineDash([9, 9]);
+  ctx.strokeStyle = 'rgba(255,120,88,' + (0.16 + Math.min(0.55, overTimer * 0.32)) + ')';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = 'rgba(255,90,60,.4)';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(WALL, OVER_Y);
+  ctx.lineTo(W - WALL, OVER_Y);
+  ctx.stroke();
+  ctx.restore();
+
+  // 罐壁
+  var wallG = ctx.createLinearGradient(0, 0, WALL, 0);
+  wallG.addColorStop(0, '#2C1A17');
+  wallG.addColorStop(1, '#3A2320');
+  ctx.fillStyle = wallG;
+  ctx.fillRect(0, 0, WALL, H);
+  var wallG2 = ctx.createLinearGradient(W - WALL, 0, W, 0);
+  wallG2.addColorStop(0, '#3A2320');
+  wallG2.addColorStop(1, '#2C1A17');
+  ctx.fillStyle = wallG2;
+  ctx.fillRect(W - WALL, 0, WALL, H);
+  ctx.fillStyle = 'rgba(255,140,110,.14)';
+  ctx.fillRect(WALL - 1, 0, 1, H);
+  ctx.fillRect(W - WALL, 0, 1, H);
+
+  // 地板
+  var floorG = ctx.createLinearGradient(0, FLOOR, 0, H);
+  floorG.addColorStop(0, '#3A2320');
+  floorG.addColorStop(1, '#221513');
+  ctx.fillStyle = floorG;
+  ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  ctx.fillStyle = 'rgba(255,140,110,.18)';
+  ctx.fillRect(WALL, FLOOR, W - WALL * 2, 1);
+
+  // 球
+  for (var i = 0; i < bodies.length; i++){
+    var b = bodies[i];
+    var s = 1 + (b.pop || 0) * 0.16;
+    if (s !== 1){
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(s, s);
+      drawTomato(0, 0, b.r, LEVELS[b.lv]);
+      ctx.restore();
+    } else {
+      drawTomato(b.x, b.y, b.r, LEVELS[b.lv]);
+    }
+  }
+
+  // 待落的那颗 + 落点
+  if (!dead){
+    var L = LEVELS[curLevel];
+    ctx.save();
+    var lineG = ctx.createLinearGradient(0, DROP_Y, 0, FLOOR);
+    lineG.addColorStop(0, 'rgba(255,120,90,.42)');
+    lineG.addColorStop(1, 'rgba(255,120,90,.04)');
+    ctx.strokeStyle = lineG;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 9]);
+    ctx.beginPath();
+    ctx.moveTo(dropX, DROP_Y + L.r);
+    ctx.lineTo(dropX, FLOOR);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    drawTomato(dropX, DROP_Y, L.r, L);
+    ctx.restore();
+
+    // 落点小标
+    ctx.save();
+    ctx.globalAlpha = 0.35 + Math.sin(Date.now() / 380) * 0.08;
+    ctx.fillStyle = '#FF7A55';
+    ctx.beginPath();
+    ctx.ellipse(dropX, FLOOR - 2, L.r * 0.7, 4, 0, 0, 6.2832);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+var last = 0;
+function loop(t){
+  if (!last) last = t;
+  var dt = Math.min(0.032, (t - last) / 1000);
+  last = t;
+  var sub = 2;
+  for (var s = 0; s < sub; s++) step(dt / sub);
+  render();
+  if (comboHide && performance.now() > comboHide){
+    comboHide = 0;
+    var ce = document.getElementById('combo');
+    if (ce) ce.style.opacity = '0';
+  }
+  requestAnimationFrame(loop);
+}
+
+layout();
+reset();
+requestAnimationFrame(loop);
+})();
+</script>
+
+<style id="helpcss">
+#helpBtn{position:fixed;left:14px;bottom:14px;z-index:9998;padding:7px 13px;border:none;border-radius:16px;
+  background:rgba(40,40,40,.62);color:#fff;font-size:13px;font-family:system-ui,sans-serif;cursor:pointer;
+  letter-spacing:.5px;backdrop-filter:blur(4px)}
+#helpBtn:hover{background:rgba(40,40,40,.82)}
+#helpMask{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.38)}
+#helpMask.on{display:flex}
+#helpCard{max-width:min(420px,86vw);max-height:80vh;overflow:auto;background:#fdfaf3;color:#3b362e;
+  border-radius:14px;padding:22px 24px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:14px}
+#helpCard h3{margin:0 0 10px;font-size:16px;letter-spacing:1px}
+#helpCard ol{margin:0;padding-left:20px}
+#helpCard li{margin:5px 0}
+#helpCard .tip{margin-top:12px;font-size:12.5px;color:#7a7166;border-top:1px dashed #d9d1c2;padding-top:10px}
+#helpCard .ok{margin-top:14px;text-align:right}
+#helpCard .ok button{border:none;background:#5b5245;color:#fff;border-radius:10px;padding:7px 18px;
+  font-size:13px;cursor:pointer}
+</style>
+<button id="helpBtn" type="button">玩法</button>
+<div id="helpMask"><div id="helpCard">
+  <h3>合成番茄 · 玩法</h3>
+  <ol>
+  <li>鼠标移到位置，点一下，落一颗芽。</li>
+  <li>两颗同级的碰在一起，合成上一级，可以连续连锁。</li>
+  <li>依次是：芽 → 花 → 青果 → 半熟 → 熟番茄 → 大番茄 → 番茄王。</li>
+  <li>堆过顶部虚线就结束，分数冻结。</li>
+  </ol>
+  <div class="tip">落点差一点，也能靠合并救回来。最高分存在浏览器里，下次打开还在。</div>
+  <div class="ok"><button id="helpOk" type="button">知道了</button></div>
+</div></div>
+<script>
+(function(){
+  var m=document.getElementById('helpMask');
+  document.getElementById('helpBtn').onclick=function(e){e.stopPropagation();m.classList.add('on');};
+  document.getElementById('helpOk').onclick=function(){m.classList.remove('on');};
+  m.onclick=function(e){if(e.target===m)m.classList.remove('on');};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')m.classList.remove('on');});
+})();
+</script>
+
+</body>
+</html>

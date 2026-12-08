@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青训日记 · 三十天 · 把一个人送进名单</title>
+<style>
+  html,body{margin:0;background:#ded6c6;}
+  body{
+    display:flex;justify-content:center;padding:18px 10px 40px;
+    font-family:"KaiTi","STKaiti","Kaiti SC","楷体",serif;
+    color:#3a3128;
+    background-image:radial-gradient(#c9bfab 1px, transparent 1px);
+    background-size:16px 16px;
+    -webkit-text-size-adjust:100%;
+  }
+  .book{
+    width:430px;max-width:100%;background:#f6f0e2;padding:20px 20px 26px 42px;
+    box-shadow:0 14px 30px rgba(60,45,30,.22), 0 2px 0 #e8e0cf inset;
+    position:relative;
+    background-image:
+      repeating-linear-gradient(180deg, transparent 0 27px, rgba(120,150,170,.16) 27px 28px);
+  }
+  .book::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:26px;
+    background:linear-gradient(180deg,#e2d8c2,#d8ccb3);
+    border-right:1px solid rgba(120,100,70,.25);
+  }
+  .book::after{
+    content:"";position:absolute;left:22px;top:0;bottom:0;width:1px;background:rgba(180,90,80,.22);
+  }
+
+  /* 抬头 */
+  .head{display:flex;justify-content:space-between;align-items:baseline;}
+  .head h1{margin:0;font-size:23px;letter-spacing:.06em;color:#2f2822;font-weight:700;}
+  .head .sub{font-size:11.5px;color:#9a8871;letter-spacing:.04em;margin-top:3px;}
+  .dayline{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;
+    font-size:12.5px;color:#7a6a55;border-bottom:1px dashed #cdbfa6;padding-bottom:5px;}
+  .dayline .day b{font-size:15px;color:#40372c;}
+  .dayline .day small{color:#a4967f;font-size:10.5px;margin-left:4px;}
+  .slots b{color:#b4553f;font-size:14px;}
+
+  /* 他这个人 */
+  .him{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;}
+  .him i{font-style:normal;background:#fffdf6;border:1px solid #e3d8c0;padding:3px 8px;border-radius:2px;
+    font-size:12.5px;color:#5c4e3d;}
+  .him i b{color:#b4553f;margin-left:3px;font-size:13px;}
+  .him i.warn b{color:#a33f33;}
+  .rankline{margin-top:10px;display:flex;justify-content:space-between;font-size:12.5px;color:#6d5c47;}
+  .rankline b{color:#40372c;font-size:15px;}
+  .thin{margin-top:7px;display:flex;flex-direction:column;gap:6px;}
+  .thin .row{display:flex;align-items:center;gap:8px;font-size:12px;color:#7d6a52;}
+  .thin .row span{width:52px;flex:none;}
+  .thin .track{flex:1;height:2px;background:#e0d5bf;position:relative;}
+  .thin .fill{position:absolute;left:0;top:-1px;bottom:-1px;background:#6f8f9a;transition:width .25s;}
+  .thin .fill.f-aim{background:#a4553f;}
+  .thin .fill.f-iq{background:#4d7f8a;}
+  .thin .fill.f-stam{background:#8a7a3f;}
+  .thin .fill.f-mental{background:#5d7a63;}
+  .thin .fill.f-fat{background:#a33f33;}
+  .thin .row em{font-style:normal;color:#9b8a72;width:26px;text-align:right;}
+
+  /* 卡片 */
+  .card{margin-top:16px;}
+  .card h2{
+    margin:0 0 6px;font-size:13px;font-weight:700;color:#8a775e;letter-spacing:.06em;
+    border-bottom:1px dashed #cdbfa6;padding-bottom:4px;display:flex;justify-content:space-between;
+  }
+  .card h2 span{font-weight:400;font-size:11.5px;color:#a4967f;letter-spacing:0;}
+  .card h2 span b{color:#6d5c47;font-weight:700;}
+
+  /* 队友 */
+  #mates .mate{display:flex;justify-content:space-between;align-items:baseline;
+    padding:6px 2px;border-bottom:1px dashed #e6dcc7;font-size:13px;gap:8px;}
+  #mates .mate .l{display:flex;gap:7px;align-items:baseline;min-width:0;}
+  #mates .mate .l b{font-weight:700;color:#332b24;}
+  #mates .mate .l i{font-style:normal;font-size:11.5px;color:#9c8a72;white-space:nowrap;}
+  #mates .mate .l u{text-decoration:none;font-size:10.5px;color:#8f7b5e;background:#efe6d2;
+    padding:0 4px;border-radius:2px;white-space:nowrap;}
+  #mates .mate .l u.steal{background:#f3dcda;color:#a4553f;}
+  #mates .mate em{font-style:normal;font-size:11.5px;color:#7d6a52;white-space:nowrap;}
+  #mates .mate em u{text-decoration:none;color:#b4553f;}
+
+  /* 安排 */
+  #acts{display:flex;flex-direction:column;gap:2px;}
+  .act{
+    border:0;background:transparent;text-align:left;font-family:inherit;cursor:pointer;
+    display:flex;gap:9px;align-items:flex-start;padding:7px 2px;color:#3a3128;font-size:14px;
+    border-bottom:1px dashed #e6dcc7;
+  }
+  .act b{font-weight:700;}
+  .act span{display:block;font-size:11.5px;color:#9b8a72;margin-top:1px;}
+  .act::before{
+    content:"";width:14px;height:14px;border:1.4px solid #a2947c;border-radius:1px;
+    background:#fffdf6;flex:none;margin-top:3px;
+  }
+  .act:hover::before{background:#f7efd8;}
+  .act:disabled{color:#b3a794;cursor:default;}
+  .act:disabled::before{background:#eee4d0;border-color:#c9bca4;}
+
+  /* 比赛卡：像一张夹在日记里的回放纸 */
+  #matchCard{background:#fbf7ec;border:1px solid #e0d3ba;padding:12px 13px;
+    box-shadow:2px 3px 9px rgba(90,70,40,.13);position:relative;}
+  #matchCard::before{content:"";position:absolute;top:-7px;left:40%;width:52px;height:14px;
+    background:rgba(255,255,255,.6);border:1px solid rgba(190,180,150,.5);transform:rotate(-1.5deg);}
+  .mhead{display:flex;justify-content:space-between;align-items:baseline;}
+  .mhead .map{font-size:17px;font-weight:700;color:#332b24;}
+  .mhead .sc{font-size:25px;color:#332b24;letter-spacing:.03em;}
+  .mhead .sc span{color:#a2947c;margin:0 2px;}
+  .msub{margin-top:4px;font-size:11px;color:#8a775e;line-height:1.5;}
+  .mmech{margin-top:6px;font-size:11px;color:#9b8a72;background:#f2ead8;padding:5px 7px;
+    border-left:2px solid #c9b892;}
+  .pips{display:flex;gap:2px;margin-top:9px;flex-wrap:wrap;}
+  .pips .pip{width:9px;height:9px;background:#e6dcc7;}
+  .pips .pip.us{background:#4d8f7a;}
+  .pips .pip.them{background:#b4553f;}
+  .mlog{margin-top:9px;font-size:11.5px;line-height:1.85;color:#6d5c47;max-height:118px;overflow:auto;}
+  .mlog div{border-left:2px solid #e0d5bf;padding-left:7px;margin-bottom:1px;}
+  .mlog .up{border-color:#4d8f7a;color:#3f6d5c;}
+  .mlog .dn{border-color:#b4553f;color:#8f4232;}
+  .mtac{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px;}
+  .mtac button{
+    font-family:inherit;text-align:left;border:1px solid #ddd0b6;background:#fffdf6;color:#3a3128;
+    padding:7px 9px;font-size:12.5px;cursor:pointer;
+  }
+  .mtac button b{display:block;font-weight:700;}
+  .mtac button small{display:block;color:#9b8a72;font-size:10.5px;margin-top:1px;}
+  .mtac button:disabled{opacity:.5;cursor:default;}
+  .mbtnrow{display:flex;gap:6px;margin-top:9px;}
+  .pausebtn{flex:1;font-family:inherit;border:1px dashed #c9bca4;background:transparent;color:#6d5c47;
+    padding:7px;font-size:12px;cursor:pointer;}
+  .pausebtn:disabled{opacity:.45;cursor:default;}
+
+  /* 日志 */
+  .logbox{max-height:190px;overflow:auto;font-size:12px;line-height:1.85;color:#6d5c47;}
+  .logbox div{padding-left:2px;}
+  .logbox .d{color:#b3a794;margin-right:6px;font-size:11px;}
+  .logbox .up{color:#3f6d5c;}
+  .logbox .dn{color:#8f4232;}
+
+  .who{margin-top:18px;font-size:11px;color:#a4967f;text-align:center;letter-spacing:.08em;}
+
+  /* 弹窗 */
+  #mask{position:fixed;inset:0;background:rgba(48,38,26,.42);display:none;
+    align-items:center;justify-content:center;padding:16px;z-index:50;}
+  #mask.on{display:flex;}
+  #modal{width:430px;max-width:100%;max-height:86vh;overflow:auto;background:#f8f2e4;
+    border:1px solid #ddd0b6;padding:16px 18px 18px;
+    box-shadow:0 18px 40px rgba(40,30,18,.35);
+    font-family:"KaiTi","STKaiti","Kaiti SC","楷体",serif;}
+  #modal h2{margin:0 0 10px;font-size:17px;color:#332b24;letter-spacing:.03em;
+    border-bottom:1px dashed #cdbfa6;padding-bottom:7px;}
+  #mBody p{margin:0 0 8px;font-size:13px;line-height:1.75;color:#4e4436;}
+  #mBody .opt{
+    display:block;width:100%;text-align:left;font-family:inherit;cursor:pointer;
+    border:1px solid #ddd0b6;background:#fffdf6;color:#3a3128;
+    padding:10px 12px;margin-top:7px;font-size:14px;
+  }
+  #mBody .opt:hover{background:#f7efd8;}
+  #mBody .opt b{font-weight:700;}
+  #mBody .opt small{display:inline;margin-left:8px;font-size:11px;color:#9b8a72;}
+  #mBody .opt em{display:block;font-style:normal;margin-top:3px;font-size:11.5px;color:#8a775e;}
+
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);
+    background:#332b24;color:#f6f0e2;font-family:"KaiTi","STKaiti",serif;font-size:13px;
+    padding:7px 14px;border-radius:2px;opacity:0;pointer-events:none;transition:.25s;z-index:60;
+  }
+  #toast.on{opacity:.94;transform:translateX(-50%) translateY(0);}
+
+  /* 窄屏（手机竖屏） */
+  @media (max-width:440px){
+    body{padding:12px 6px 26px;}
+    .book{padding:16px 12px 20px 30px;}
+    .head h1{font-size:20px;}
+    .head .sub{font-size:10.5px;}
+    .dayline{font-size:11.5px;}
+    .dayline .slots{white-space:nowrap;}
+    .him i{font-size:11.5px;padding:2px 6px;}
+    .him i b{font-size:12px;}
+    #mates .mate{font-size:11.5px;}
+    #mates .mate .l b{white-space:nowrap;}
+    #mates .mate .l i{font-size:10.5px;}
+    #mates .mate em{font-size:10.5px;}
+    #mates .mate em .wage{display:none;}
+    .act{font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="book">
+  <div class="head">
+    <div>
+      <h1>青 训 日 记</h1>
+      <div class="sub">三十天 · 把一个人送进名单</div>
+    </div>
+  </div>
+
+  <div class="dayline">
+    <div class="day" id="dayN">第 1 天<small>共 30 天</small></div>
+    <div class="slots">今天还剩 <b id="slotsLeft">2</b> 个安排</div>
+  </div>
+
+  <div class="him">
+    <i>枪法<b id="vAim">18</b></i>
+    <i>战术<b id="vIq">18</b></i>
+    <i>体能<b id="vStam">20</b></i>
+    <i>心态<b id="vMental">60</b></i>
+    <i class="warn">疲劳<b id="vFat">10</b></i>
+  </div>
+
+  <div class="thin">
+    <div class="row"><span>他自己</span><div class="track"><div class="fill f-iq" id="bTrain"></div></div><em id="vTrain">0</em></div>
+    <div class="row"><span>上场份额</span><div class="track"><div class="fill f-mental" id="bShare"></div></div><em id="vShare">100</em></div>
+  </div>
+
+  <div class="rankline"><span>教练组评分</span><span><b id="vRank">30</b> / 100</span></div>
+
+  <div class="card" id="rosterCard">
+    <h2><span>队里其他人</span><span>磨合 <b id="vChem">50</b> · 水平 <b id="vSkill">45</b> · 周薪 <b id="vWage">70</b>/100</span></h2>
+    <div id="mates"></div>
+  </div>
+
+  <div class="card" id="matchCard" style="display:none">
+    <div class="mhead"><span class="map" id="mMap">莲华古城</span><span class="sc" id="mScore">0<span>:</span>0</span></div>
+    <div class="msub" id="mSub"></div>
+    <div class="mmech" id="mMech"></div>
+    <div class="pips" id="mPips"></div>
+    <div class="mlog" id="mLog"></div>
+    <div class="mtac" id="mTac"></div>
+    <div class="mbtnrow">
+      <button id="mCall" class="pausebtn">叫队友（剩 4）</button>
+      <button id="mPause" class="pausebtn">教练暂停（剩 1）</button>
+    </div>
+  </div>
+
+  <div class="card" id="actCard">
+    <h2><span>今天还能做</span></h2>
+    <div id="acts"></div>
+  </div>
+
+  <div class="card" id="logCard" style="display:none">
+    <h2><span>日记</span></h2>
+    <div class="logbox" id="log"></div>
+  </div>
+
+  <div class="who">小何 · 十七岁 · 青训第二队</div>
+</div>
+
+<div id="mask"><div id="modal">
+  <h2 id="mTitle"></h2>
+  <div id="mBody"></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+var KEY = 'qingxun-save-v1';
+var TOTAL = 30;
+
+var DEF = {day:1, slot:0, aim:18, iq:18, stam:20, mental:60, fatigue:10,
+           bonus:0, injured:0, log:[], over:false, ending:'', name:'小何', matches:0, buddy:60, train:0, blind:0, ep:0, solo:0, carriedBy:0};
+
+var S = load() || JSON.parse(JSON.stringify(DEF));
+if (S.blind === undefined) S.blind = 0;
+if (S.ep === undefined){ S.ep = 0; S.solo = 0; S.carriedBy = 0; }
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (!o || typeof o.day !== 'number') return null;
+    return o;
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+
+var clamp = function(v, a, b){ return v < a ? a : (v > b ? b : v); };
+var rnd = function(n){ return Math.floor(Math.random() * n); };
+
+function rank(){
+  var eff = S.injured > 0 ? 0.82 : 1;
+  var core = S.aim * 0.34 + S.iq * 0.28 + S.stam * 0.13 + S.mental * 0.25;
+  return Math.round(clamp(core * 0.92 * eff + S.bonus + (S.train || 0) * 0.08, 0, 100));
+}
+function fatiguePenalty(){ return S.fatigue > 78 ? 0.45 : (S.fatigue > 60 ? 0.75 : 1); }
+
+function log(html, cls){
+  S.log.push({t:S.day, h:html, c:cls || ''});
+  if (S.log.length > 120) S.log.shift();
+}
+
+/* ---------- 安排 ---------- */
+var ROSTER = [
+  {id:'biao', n:'阿彪', role:'突破', tag:'冲得比谁都快，也死得比谁都快', skill:46, wage:20, teach:false, same:true},
+  {id:'kang', n:'老康', role:'烟位', tag:'烟落得准，一晚上说不了十句话', skill:44, wage:18, teach:true,  same:false},
+  {id:'zhou', n:'小周', role:'闪光', tag:'闪光总比人早半秒，扶得住人', skill:43, wage:17, teach:true,  same:false},
+  {id:'zhe',  n:'阿哲', role:'哨卫', tag:'爱蹲，蹲得住，别人都走了他还在', skill:41, wage:15, teach:false, same:false}
+];
+var MATE_NAME = ['阿福','小满','老雷','亮子','阿豪','小刁','铁牛','阿杰','胡子','小胖','阿鹏','老赵','小凯','二狗','阿海','豆子','阿响','老孙'];
+var MATE_ROLE = [
+  ['突破','冲得比谁都快'],['烟位','烟落得准'],['闪光','闪光总比人早半秒'],
+  ['哨卫','爱蹲，蹲得住'],['自由人','哪都去，哪都不扎根']
+];
+
+function initMates(){
+  if (!S.mates) S.mates = {};
+  ROSTER.forEach(function(r){
+    var m = S.mates[r.id];
+    if (!m){ S.mates[r.id] = {id:r.id, n:r.n, role:r.role, tag:r.tag, skill:r.skill, wage:r.wage,
+                              bond:50, form:60, fatigue:10, teach:r.teach, same:r.same}; }
+    else {
+      if (!m.n){ m.id = r.id; m.n = r.n; m.role = r.role; m.tag = r.tag; m.skill = r.skill; m.wage = r.wage; }
+      if (typeof m.skill !== 'number') m.skill = r.skill;
+      if (typeof m.wage !== 'number') m.wage = r.wage;
+      if (typeof m.teach !== 'boolean') m.teach = r.teach;
+      if (typeof m.same !== 'boolean') m.same = r.same;
+    }
+  });
+  if (!S.squad) S.squad = ROSTER.map(function(r){ return r.id; });
+  if (typeof S.cap !== 'number') S.cap = 100;
+  if (typeof S.marketOpen !== 'boolean') S.marketOpen = true;
+}
+function squad(){ return S.squad.map(function(id){ return S.mates[id]; }); }
+function chem(){
+  var a = squad(), sum = 0;
+  a.forEach(function(m){ sum += m.bond; });
+  return sum / a.length;
+}
+function avgSkill(){
+  var a = squad(), sum = 0;
+  a.forEach(function(m){ sum += m.skill; });
+  return sum / a.length;
+}
+function wageSum(){
+  var a = squad(), sum = 0;
+  a.forEach(function(m){ sum += m.wage; });
+  return sum;
+}
+/* 他能扛到多少局 —— 队友越强，关键局越容易被别人拿走 */
+function share(){
+  return clamp(1 - (avgSkill() - 42) / 90, 0.35, 1);
+}
+/* 愿意带他的人有几个：带的人越多，练一次学到的越多 */
+function teachN(){
+  return squad().filter(function(m){ return m.teach; }).length;
+}
+/* 突然想通了：一次给得多，不涨疲劳。概率很小，撞上就是撞上 */
+function epiphany(){
+  var v = 4 + rnd(5);
+  S.ep = (S.ep || 0) + 1;
+  grow(v);
+  S.mental = clamp(S.mental + 3, 0, 100);
+  log('练到一半他突然停下来，说「我知道了」。那一晚之后他像换了个手感 —— 他自己 +' + v, 'up');
+  toast('突然通了');
+}
+/* 记一笔他自己长出来的东西（0~100） */
+function grow(v){
+  /* 越往上越难：同样的练法，前二十天见效，后十天得靠他自己想通 */
+  var t = S.train || 0;
+  S.train = clamp(t + v * (1 - t / 118), 0, 100);
+}
+function mateHelp(m){
+  var v = 0.03 + m.bond / 100 * 0.05 + m.form / 100 * 0.02 + (m.skill - 50) / 100 * 0.06;
+  return v * (1 - m.fatigue / 160);
+}
+
+/* ---------- 人才市场 ---------- */
+function rollMarket(){
+  var pool = [];
+  for (var i = 0; i < 3; i++){
+    var role = pickOne(MATE_ROLE);
+    var sk = 38 + rnd(36);
+    pool.push({id:'fa' + Date.now() + i, n:pickOne(MATE_NAME), role:role[0], tag:role[1],
+               skill:sk, wage:Math.round(sk * 0.42 + rnd(4)), bond:30, form:55, fatigue:5,
+               teach: Math.random() < 0.4, same: role[0] === '突破'});
+  }
+  S.market = pool;
+}
+function getMarket(){
+  if (!S.market || !S.market.length) rollMarket();
+  return S.market;
+}
+function openMarket(){
+  var list = getMarket();
+  var body = '<p>窗开着，谁是下一个还不知道。</p>' +
+    '<p style="color:#8b8d96;font-size:12.5px">队里名额四个，换一个就要踢一个。' +
+    '现在总周薪 ' + wageSum() + ' / ' + S.cap + '，平均水平 ' + Math.round(avgSkill()) + '。</p>';
+  var opts = list.map(function(c){
+    var eff = [];
+    if (c.same) eff.push('他会把关键局从小何手里拿走');
+    if (c.teach) eff.push('愿意陪他练到关灯');
+    if (!eff.length) eff.push('各打各的，谁也不欠谁');
+    return {l:'<b>' + c.n + '</b><small>' + c.role + ' · 水平 ' + c.skill + ' · 周薪 ' + c.wage + '</small>' +
+      '<em>' + c.tag + '　' + eff.join('；') + '</em>',
+      f:function(){ closeModal(); askKick(c); }};
+  });
+  opts.push({l:'再等等', f:function(){ closeModal(); }});
+  openModal('人才市场', body, opts);
+}
+function askKick(c){
+  var opts = squad().map(function(m){
+    var after = wageSum() - m.wage + c.wage;
+    return {l:'<b>让 ' + m.n + ' 走</b><small>' + m.role + ' · 水平 ' + m.skill + ' · 周薪 ' + m.wage +
+      ' · 磨合 ' + Math.round(m.bond) + '</small><em>换完薪资 ' + after + ' / ' + S.cap +
+      (after > S.cap ? '　⚠ 还是超' : '') + '</em>',
+      f:function(){ doSwap(m, c); }};
+  });
+  opts.push({l:'算了', f:function(){ closeModal(); }});
+  openModal('签 ' + c.n + '，谁走', '<p>换人就是换默契，新来的磨合从 30 起。</p>', opts);
+}
+function doSwap(out, inc){
+  S.squad = S.squad.filter(function(id){ return id !== out.id; });
+  delete S.mates[out.id];
+  S.mates[inc.id] = {id:inc.id, n:inc.n, role:inc.role, tag:inc.tag,
+                     skill:inc.skill, wage:inc.wage, bond:30, form:55, fatigue:5,
+                     teach:!!inc.teach, same:!!inc.same};
+  S.squad.push(inc.id);
+  S.market = S.market.filter(function(x){ return x.id !== inc.id; });
+  S.buddy = clamp((S.buddy === undefined ? 60 : S.buddy) - 2, 0, 100);
+  S.marketOpen = false;
+  log('送走 ' + out.n + '，签下 ' + inc.n + '（水平 ' + inc.skill + ' · 周薪 ' + inc.wage + '）', 'up');
+  closeModal();
+  render();
+}
+initMates();
+
+var ACTIONS = [
+  {k:'aim',  n:'枪法训练', d:'压枪、甩狙，练到手熟', cost:2,
+   run:function(){
+     var g = Math.max(1, Math.round((2 + rnd(3)) * fatiguePenalty()));
+     S.aim = clamp(S.aim + Math.round(g * (1 + teachN() * 0.15)), 0, 100);
+     grow(0.5);
+     if (Math.random() < 0.08) epiphany();
+     S.fatigue = clamp(S.fatigue + 12, 0, 100);
+     S.mental = clamp(S.mental - 2, 0, 100);
+     log('枪法 +' + g, 'up');
+   }},
+  {k:'iq',   n:'战术复盘', d:'看录像、背点位、记配合', cost:2,
+   run:function(){
+     var g = Math.max(1, Math.round((2 + rnd(3)) * fatiguePenalty()));
+     S.iq = clamp(S.iq + Math.round(g * (1 + teachN() * 0.15)), 0, 100);
+     grow(0.5);
+     if (Math.random() < 0.08) epiphany();
+     S.fatigue = clamp(S.fatigue + 8, 0, 100);
+     log('战术 +' + g, 'up');
+   }},
+  {k:'stam', n:'体能', d:'跑圈、核心，撑得住一整场', cost:2,
+   run:function(){
+     var g = Math.max(1, Math.round((2 + rnd(3)) * fatiguePenalty()));
+     S.stam = clamp(S.stam + g, 0, 100);
+     grow(0.5);
+     S.fatigue = clamp(S.fatigue + 15, 0, 100);
+     log('体能 +' + g, 'up');
+   }},
+  {k:'mental', n:'找他聊聊', d:'不是训，是坐下来听他讲话', cost:2,
+   run:function(){
+     var g = 7 + rnd(4);
+     S.mental = clamp(S.mental + g, 0, 100);
+     S.fatigue = clamp(S.fatigue - 5, 0, 100);
+     log('心态 +' + g, 'up');
+   }},
+  {k:'rest', n:'放他休息', d:'半天不碰电脑，睡一觉', cost:2,
+   run:function(){
+     S.fatigue = clamp(S.fatigue - 20, 0, 100);
+     S.mental = clamp(S.mental + 3, 0, 100);
+     log('疲劳 -20，人缓过来一点', '');
+   }},
+  {k:'team', n:'五人合练', d:'一起打一晚上，磨合比枪法慢', cost:2,
+   run:function(){
+     squad().forEach(function(m){
+       m.bond = clamp(m.bond + 2 + rnd(3), 0, 100);
+       m.form = clamp(m.form + 2, 0, 100);
+     });
+     S.iq = clamp(S.iq + 1, 0, 100);
+     S.fatigue = clamp(S.fatigue + 10, 0, 100);
+     log('五人合练 · 磨合 ' + Math.round(chem()), 'up');
+   }},
+  {k:'mate', n:'单独找队友', d:'一个人陪他练，比全队一起有用', cost:2,
+   run:function(){
+     var opts = squad().map(function(m){
+       return {l:'<b>' + m.n + '</b><small>' + m.role + ' · 磨合 ' + Math.round(m.bond) +
+         ' · 状态 ' + Math.round(m.form) + ' · 水平 ' + m.skill + '</small><em>' + m.tag + '</em>', f:function(){
+         closeModal();
+         m.bond = clamp(m.bond + 7 + rnd(4), 0, 100);
+         m.form = clamp(m.form + 5 + rnd(4), 0, 100);
+         m.fatigue = clamp(m.fatigue - 5, 0, 100);
+         S.mental = clamp(S.mental + 3, 0, 100);
+         grow(m.teach ? 1.5 : 0.5);
+         if (m.teach && Math.random() < 0.18) epiphany();
+         log('你和 ' + m.n + ' 单独练了两小时 · 磨合 ' + Math.round(m.bond) +
+             (m.teach ? ' <span class="up">他教了他一手</span>' : ''), 'up');
+         render();
+       }};
+     });
+     openModal('找谁', '<p>一个人练比全队一起有用，但也只练一个人。</p>' +
+       '<p style="color:#8b8d96;font-size:12.5px">现在全队磨合 ' + Math.round(chem()) + ' / 100。</p>', opts);
+   }},
+  {k:'market', n:'人才市场', d:'转会窗每七天开一次；换人就得有人走', cost:2,
+   run:function(){
+     if (!S.marketOpen){ toast('转会窗关着，下一轮开'); return; }
+     openMarket();
+   }},
+  {k:'match', n:'安排一场练习赛', d:'真打才知道成色；累了会打崩', cost:2,
+   run:function(){
+     var p = 0.18 + (S.aim * 0.5 + S.iq * 0.35 + S.stam * 0.15) / 160
+             - (S.fatigue > 70 ? 0.18 : 0) - (S.injured > 0 ? 0.2 : 0);
+     p = clamp(p, 0.05, 0.9);
+     S.fatigue = clamp(S.fatigue + 24, 0, 100);
+     if (Math.random() < p){
+       S.bonus += 3; S.mental = clamp(S.mental + 6, 0, 100);
+       S.aim = clamp(S.aim + 1, 0, 100); S.iq = clamp(S.iq + 1, 0, 100);
+       log('练习赛赢了，教练组记了一笔 <span class="up">评分 +3</span>', 'up');
+     } else {
+       S.bonus -= 2; S.mental = clamp(S.mental - 7, 0, 100);
+       log('练习赛崩了，他没说话 <span class="dn">评分 -2</span>', 'dn');
+     }
+   }}
+];
+
+/* ---------- 事件 ---------- */
+var EVENTS = [
+  {t:'凌晨一点的训练室', p:'他一个人在里面练枪，屏幕光打在脸上，弹孔密得像筛子。',
+   o:[{l:'留下来陪他打完这一把', e:function(){ S.mental = clamp(S.mental+7,0,100); S.fatigue = clamp(S.fatigue+5,0,100); log('陪他练到两点，他笑了一下','up'); }},
+      {l:'让他自己待着', e:function(){ S.aim = clamp(S.aim+2,0,100); log('他一个人练到三点',''); }}]},
+  {t:'家里的电话', p:'他妈打来，说学费又涨了，问他啥时候能打出来。他站在阳台上没说话。',
+   o:[{l:'跟他说：再给我三个月', e:function(){ S.mental = clamp(S.mental+5,0,100); S.bonus += 1; log('他跟他妈说再给三个月',''); }},
+      {l:'先把这通电话岔开', e:function(){ S.mental = clamp(S.mental-6,0,100); log('他没接完就挂了','dn'); }}]},
+  {t:'淘汰名单', p:'教练组要裁一个人，名单上有他，也有他室友。',
+   o:[{l:'替他说话', e:function(){ S.mental = clamp(S.mental+6,0,100); S.bonus -= 1; log('你替他说了话，室友走了',''); }},
+      {l:'不说话，看他自己争', e:function(){ S.mental = clamp(S.mental-4,0,100); S.aim = clamp(S.aim+3,0,100); log('他憋着一口气，练疯了','up'); }}]},
+  {t:'手感没了', p:'连着三场，他一个没打死。鼠标摔在桌上又捡起来。',
+   o:[{l:'减量，让他先歇两天', e:function(){ S.fatigue = clamp(S.fatigue-18,0,100); S.mental = clamp(S.mental+4,0,100); log('停了半天，他睡着了',''); }},
+      {l:'加练，手感是打回来的', e:function(){ S.aim = clamp(S.aim+4,0,100); S.fatigue = clamp(S.fatigue+16,0,100); S.mental = clamp(S.mental-6,0,100); log('加练到深夜','up'); }}]},
+  {t:'有人来挖他', p:'二队的人私下找他，说这边没前途。',
+   o:[{l:'直接跟他摊开说', e:function(){ S.mental = clamp(S.mental+5,0,100); S.bonus += 1; log('你跟他聊了一晚，他留下了','up'); }},
+      {l:'装作不知道', e:function(){ S.mental = clamp(S.mental-5,0,100); log('他什么都没说，但你知道他在想','dn'); }}]},
+  {t:'感冒了', p:'他嗓子哑得说不出话，还在咳嗽。',
+   o:[{l:'请一天假', e:function(){ S.fatigue = clamp(S.fatigue-25,0,100); S.aim = clamp(S.aim-1,0,100); log('歇了一天，人回魂了',''); }},
+      {l:'硬顶，比赛不等人', e:function(){ S.fatigue = clamp(S.fatigue+14,0,100); S.mental = clamp(S.mental-8,0,100); S.injured = Math.max(S.injured,2); log('他病倒了，两天不能练','dn'); }}]},
+  {t:'赢了一场', p:'练习赛赢了，他在走廊里蹦，被队长看了一眼。',
+   o:[{l:'敲打他一句', e:function(){ S.mental = clamp(S.mental-3,0,100); S.iq = clamp(S.iq+3,0,100); log('你泼了他一盆冷水，他记住了','up'); }},
+      {l:'夸他一句', e:function(){ S.mental = clamp(S.mental+7,0,100); log('他高兴了一整天','up'); }}]},
+  {t:'深夜的消息', p:'十二点半，他发来一句：「哥，我是不是不适合这个。」',
+   o:[{l:'打半小时电话', e:function(){ S.mental = clamp(S.mental+9,0,100); S.fatigue = clamp(S.fatigue+6,0,100); log('你们聊到一点，他睡了','up'); }},
+      {l:'回一句「明天再说」', e:function(){ S.mental = clamp(S.mental-5,0,100); log('「明天再说」发出去，你后悔了','dn'); }}]}
+];
+
+/* ---------- 比赛日 ---------- */
+var POOL_META = {patch:'13.11', act:'V26 Act 6', updated:'2026-12-04', src:'valorantmaps.gg/rotation'};
+var MAPS_DEFAULT = [
+  {id:'abyss',  n:'幽邃地窟', en:'Abyss',   tag:'三条道都能进，最吃配合',
+   mech:'边界外面是空的，掉下去直接送——快攻赢得多，输也输得难看', mod:{rush:.05}},
+  {id:'bind',   n:'源工重镇', en:'Bind',    tag:'没有中路，两个传送门',
+   mech:'传送门让快攻能绕后，但假动作容易被门读穿', mod:{rush:.06, fake:-.05}},
+  {id:'corrode',n:'盐海矿镇', en:'Corrode', tag:'多层中路由，走错一层就被夹',
+   mech:'谁先压出去谁拿信息；守方架枪反而容易被人从下面摸上来', mod:{push:.06, hold:-.03}},
+  {id:'haven',  n:'隐世修所', en:'Haven',   tag:'三个据点，防守要分三个人',
+   mech:'三个点，守方少一个人——攻方慢打能磨，守方只能赌一边', mod:{slow:.05, hold:-.04, stack:.02}},
+  {id:'lotus',  n:'莲华古城', en:'Lotus',   tag:'三据点 + 旋转门',
+   mech:'门能转，假动作最占便宜；硬冲进去会被两头夹', mod:{fake:.06, rush:-.03}},
+  {id:'summit', n:'天枢云阙', en:'Summit',  tag:'张家界那版，垂直落差大',
+   mech:'一层一层往上打，太慢；守方在高处架枪最舒服', mod:{hold:.06, rush:-.05}},
+  {id:'sunset', n:'日落之城', en:'Sunset',  tag:'A 大对 B 大，两边都别想轻松',
+   mech:'对称图，没有便宜可占——拼谁失误少', mod:{}}
+];
+var MAPS = MAPS_DEFAULT.slice();
+
+function renderPoolTag(){
+  var el = document.getElementById('poolTag');
+  if (el) el.textContent = '图池 ' + POOL_META.act + ' · ' + POOL_META.patch;
+}
+/* 图池自更新：同目录放一份 图池.json 就能换图池，不用改这个文件 */
+(function loadPool(){
+  if (!/^https?:/.test(location.protocol)) { renderPoolTag(); return; }
+  fetch('图池.json?v=' + Date.now(), {cache:'no-store'}).then(function(r){
+    return r.ok ? r.json() : null;
+  }).then(function(j){
+    if (j && j.maps && j.maps.length >= 5){
+      MAPS = j.maps.map(function(m){
+        if (typeof m === 'string') return {n:m, en:'', tag:'', mech:'', mod:{}};
+        return {id:m.id || '', n:m.n, en:m.en || '', tag:m.tag || '',
+                mech:m.mech || '', mod:m.mod || {}};
+      });
+      if (j.patch) POOL_META.patch = j.patch;
+      if (j.act) POOL_META.act = j.act;
+      if (j.updated) POOL_META.updated = j.updated;
+    }
+    renderPoolTag();
+  }).catch(function(){ renderPoolTag(); });
+})();
+
+var OPPS = ['无锡竞速','青岛海风','成都雨林','深圳潮汐','合肥后浪','太原铁骑'];
+
+var HISTORY = [
+  {y:'2023 · 12 月', t:'VCT CN 成立',
+   b:'拳头宣布 2024 年 CN 赛区成为 VCT 第四个官方联赛。十支长期合作伙伴当场公布：AG、BLG、EDG、FPX、JDG、NOVA、TE、TEC、TYL、WOL。'},
+  {y:'2024 · 7 月 20 日', t:'第一个 CN 年度总冠军',
+   b:'VCT CN 联赛第二赛段总决赛，EDG 3:2 赢下 FPX，拿下 CN 联赛第一个年度总冠军，ZmjjKK（康康）FMVP。'},
+  {y:'2024 · 8 月 25 日', t:'第一个世界冠军',
+   b:'首尔全球冠军赛决赛，EDG 3:2 击败欧洲的 TH，这是中国无畏契约第一个世界冠军，ZmjjKK 再拿 FMVP。国内观赛峰值 184 万。'},
+  {y:'2025 · 1 月 25 日', t:'启点赛 · 上海无畏竞技场',
+   b:'EDG 3:1 战胜 TE，捧起 2025 第一座冠军，也是 CN 赛区的第 8 座。EDG、TE 作为一、二号种子出征曼谷大师赛。'}
+];
+
+var CAST_GOOD = [
+  'ZmjjKK：「这小孩的手有点东西，敢往里贴。」',
+  'Smoggy：「加时敢架那条线，我当年不敢。」',
+  'CHICHOO：「他稳下来了，再给半年能上一队。」',
+  'Haodong：「训练量够了，今天脑子也在。」'
+];
+var CAST_BAD = [
+  'nobody：「我盯了他三局，他一次没跟队友对上。」',
+  'ZmjjKK：「枪不差，该走的时候他站着。」',
+  'Smoggy：「换边之后他就散了，心态问题。」',
+  'CHICHOO：「他还在打自己的游戏。」'
+];
+
+var TAC_ATK = [
+  {side:'atk',k:'rush', n:'抢攻突进', d:'五个人一起上图', w:[.6,.1,.3], m:0.03, team:true},
+  {side:'atk',k:'slow', n:'慢打控图', d:'先控中路再决定打哪', w:[.25,.5,.25], m:0, team:true},
+  {side:'atk',k:'fake', n:'骗点转场', d:'假打 A 真转 B', w:[.3,.45,.25], m:-0.01}
+];
+var TAC_DEF = [
+  {side:'def',k:'hold', n:'架枪守点', d:'稳，等人进来', w:[.4,.35,.25], m:0.01},
+  {side:'def',k:'push', n:'前压抢信息', d:'先出去摸一手', w:[.55,.15,.3], m:-0.02},
+  {side:'def',k:'stack', n:'五人回防', d:'靠配合抢回包点', w:[.2,.55,.25], m:0.02, team:true}
+];
+
+var M = null;
+
+function mlog(h, cls){
+  if (!M) return;
+  M.lines.push({h:h, c:cls||''});
+  if (M.lines.length > 60) M.lines.shift();
+}
+function showMatch(on){
+  document.getElementById('matchCard').style.display = on ? 'block' : 'none';
+  if (typeof updateSlots === 'function') updateSlots();
+  document.getElementById('actCard').style.display = on ? 'none' : 'block';
+}
+function pickOne(a){ return a[Math.floor(Math.random()*a.length)]; }
+function sideOf(){ return M.rounds < 12 ? 'atk' : 'def'; }
+function tacList(){ return sideOf() === 'atk' ? TAC_ATK : TAC_DEF; }
+function gearOf(){
+  var m = M.money;
+  return m >= 3400 ? 2 : (m >= 2000 ? 1 : 0);
+}
+
+function shuffle(a){ return a.slice().sort(function(){ return Math.random()-0.5; }); }
+function stageName(){
+  var n = (S.matches || 0);
+  return n >= 3 ? '总决赛' : ('常规赛 · 第 ' + (n + 1) + ' 轮');
+}
+
+function startMatch(){
+  var h = HISTORY[Math.min((S.matches||0), HISTORY.length - 1)];
+  M = {mapsWon:0, mapsLost:0, map:null, us:0, them:0, rounds:0, over:false,
+       opp:pickOne(OPPS), oppStr:44 + (S.matches||0)*7 + rnd(9) + ((S.matches||0) >= 3 ? 8 : 0),
+       lines:[], pool:[], money:800, loseStreak:0, pause:2, buff:0, swaps:0,
+       isFinal: (S.matches||0) >= 3};
+  M.pick = {pool: shuffle(MAPS), oppLike: shuffle(MAPS).slice(0,2), our:null, their:null};
+  var body = '<p>' + h.b + '</p>' +
+    '<p style="color:#8b8d96;font-size:12.5px">' + stageName() + ' · 对手 ' + M.opp +
+    (M.isFinal ? '（这一季没输过）' : '（联赛中游）') + '</p>' +
+    '<p style="font-size:12px;color:#9aa7ae">BO3：双方各禁两张，然后各选一张，剩下的当决胜图。</p>';
+  openModal('那年 · ' + h.y + ' · ' + h.t, body, [{l:'开始禁选', f:function(){ closeModal(); askBan(1); }}]);
+}
+
+function oppLikeLine(){
+  return '<p style="font-size:12px;color:#ffb3b9">对方擅长：' +
+    M.pick.oppLike.map(function(x){ return x.n; }).join('、') + '</p>';
+}
+
+function oppBan(){
+  var cand = M.pick.pool.filter(function(m){ return M.pick.oppLike.indexOf(m) < 0; });
+  var m = pickOne(cand.length ? cand : M.pick.pool);
+  M.pick.pool = M.pick.pool.filter(function(x){ return x !== m; });
+  return m;
+}
+
+function askBan(n, note){
+  var body = (note ? '<p style="font-size:12px;color:#8fa0a8">' + note + '</p>' : '') +
+    oppLikeLine() +
+    '<p style="color:#8b8d96;font-size:12.5px">还剩 ' + M.pick.pool.length +
+    ' 张。禁掉你不想打的，或者不想让他拿到的。</p>';
+  var opts = M.pick.pool.map(function(mp){
+    var warn = M.pick.oppLike.indexOf(mp) >= 0 ? '⚠ 他擅长的图' : '';
+    return {l:'<b>禁 · ' + mp.n + '</b><small>' + mp.tag + '</small><em>' + warn + '</em>', f:function(){
+      M.pick.pool = M.pick.pool.filter(function(x){ return x !== mp; });
+      var ob = oppBan();
+      closeModal();
+      if (n < 2) askBan(n + 1, '你禁了 ' + mp.n + '，对方禁了 ' + ob.n + '。');
+      else askOurPick('你禁了 ' + mp.n + '，对方禁了 ' + ob.n + '。还剩三张。');
+    }};
+  });
+  openModal('BO3 · 禁图 ' + n + ' / 2', body, opts);
+}
+
+function askOurPick(note){
+  var body = '<p style="font-size:12px;color:#8fa0a8">' + note + '</p>' + oppLikeLine() +
+    '<p style="color:#8b8d96;font-size:12.5px">选你的第一张图。你选完对方选一张，剩下的就是决胜图。</p>';
+  var opts = M.pick.pool.map(function(mp){
+    var warn = M.pick.oppLike.indexOf(mp) >= 0 ? '　⚠ 他擅长的图，别给他留' : '';
+    return {l:'<b>' + mp.n + '</b><small>' + mp.tag + '</small><em>' + (mp.mech || '') + warn + '</em>', f:function(){
+      M.pick.our = mp;
+      M.pick.pool = M.pick.pool.filter(function(x){ return x !== mp; });
+      var liked = M.pick.pool.filter(function(x){ return M.pick.oppLike.indexOf(x) >= 0; });
+      var their = liked.length ? pickOne(liked) : pickOne(M.pick.pool);
+      M.pick.their = their;
+      M.pick.pool = M.pick.pool.filter(function(x){ return x !== their; });
+      var decider = M.pick.pool[0];
+      closeModal();
+      openModal('图定了',
+        '<p>你选 <b>' + mp.n + '</b>，对方选 <b>' + their.n + '</b>，决胜图是 <b>' + decider.n + '</b>。</p>' +
+        '<p style="font-size:12px;color:#8fa0a8">顺序：你的图 → 他的图 → 决胜图。</p>',
+        [{l:'上场', f:function(){
+          closeModal();
+          M.pool = [their, decider];
+          goMap(mp);
+        }}]);
+    }};
+  });
+  openModal('BO3 · 选图', body, opts);
+}
+
+function goMap(mp){
+  M.map = mp; M.us = 0; M.them = 0; M.rounds = 0; M.over = false;
+  M.money = 800; M.loseStreak = 0; M.pause = 2; M.buff = 0; M.mateUsed = {};
+  showMatch(true);
+  mlog('—— 图 ' + (M.mapsWon + M.mapsLost + 1) + '：' + mp.n + '　对手 ' + M.opp + '　13 分制');
+  mlog('先打攻方，12 局之后换边。点一次战术推进三局。');
+  renderMatch();
+}
+
+function roundP(t){
+  var w = t.w;
+  var us = S.aim*w[0] + S.iq*w[1] + S.mental*w[2];
+  var p = 0.5 + (us - M.oppStr) / 150;
+  p += t.m;
+  var g = gearOf();
+  p += g === 2 ? 0.05 : (g === 1 ? 0 : -0.10);
+  p += sideOf() === 'atk' ? -0.02 : 0.02;
+  p += ((S.buddy === undefined ? 60 : S.buddy) - 60) / 300;
+  /* 一直赢，问题没被看见——到赛点那局才露出来 */
+  if (M && M.isFinal) p -= Math.min(0.10, (S.blind || 0) / 600);
+  if (M.buff) p += M.buff;
+  if (M.map && M.map.mod && M.map.mod[t.k]) p += M.map.mod[t.k];
+  if (t.team) p += (chem() - 50) / 100 * 0.06 + (avgSkill() - 50) / 100 * 0.12;
+  if (S.fatigue > 70) p -= 0.10; else if (S.fatigue > 50) p -= 0.04;
+  if (S.injured > 0) p -= 0.08;
+  return clamp(p, 0.14, 0.84);
+}
+
+function roundOne(t){
+  if (M.over) return;
+  var g = gearOf();
+  var cost = g === 2 ? 3400 : (g === 1 ? 2000 : 800);
+  M.money = Math.max(0, M.money - cost);
+  var sd = sideOf();
+  var p = roundP(t), win = Math.random() < p;
+  M.rounds++;
+  M.buff = 0;
+  if (win){
+    M.us++; M.loseStreak = 0;
+    M.money = Math.min(6000, M.money + 3600);
+    S.mental = clamp(S.mental + 0.2, 0, 100);
+    S.blind = clamp((S.blind || 0) + 0.5, 0, 100);
+    if (Math.random() > share()){
+      S.carriedBy = (S.carriedBy || 0) + 1;
+      grow(0.2);
+      if (Math.random() < 0.45) mlog('这局是队友收的 —— 他连枪都没怎么抬。', '');
+    } else {
+      S.solo = (S.solo || 0) + 1;
+      grow(share() * 0.55);
+    }
+  } else {
+    M.them++; M.loseStreak++;
+    M.money = Math.min(6000, M.money + Math.min(2900, 1900 + 500 * (M.loseStreak - 1)));
+    S.mental = clamp(S.mental - (M.map && M.map.id === 'abyss' ? 1.5 : 0.7), 0, 100);
+    S.blind = clamp((S.blind || 0) - 3.5, 0, 100);
+    if (M.loseStreak >= 4 && M.pause > 0){
+      M.pause--;
+      S.mental = clamp(S.mental + 5, 0, 100);
+      grow(0.3);
+      mlog('连着丢，教练喊了暂停，把他换下来喘一口气。（暂停剩 ' + M.pause + '）', 'up');
+    } else {
+      grow(0.5);
+    }
+    if (Math.random() < 0.07) epiphany();
+  }
+  var gearTxt = ['省着打','半买','全买'][g];
+  mlog('第 ' + M.rounds + ' 局 · ' + (sd === 'atk' ? '攻' : '守') + ' · ' + t.n + '（' + gearTxt + '）→ ' +
+       (win ? '<span class="up">拿下</span>' : '<span class="dn">丢了</span>') +
+       '　' + M.us + ':' + M.them);
+  if (M.rounds === 12 && !M.over){
+    M.money = 800;
+    mlog('换边 —— 现在你们守方。手枪局，钱清零。', 'up');
+  }
+  checkMapEnd();
+}
+
+function checkMapEnd(){
+  if (M.us >= 13 && M.us - M.them >= 2) return endMap(true);
+  if (M.them >= 13 && M.them - M.us >= 2) return endMap(false);
+  if (M.us === 12 && M.them === 12){
+    M.money = Math.max(M.money, 5000);
+    mlog('12:12 —— 加时。钱重置到 5000，连拿两局才算赢。');
+  }
+}
+
+function endMap(win){
+  M.over = true;
+  if (win) M.mapsWon++; else M.mapsLost++;
+  S.bonus += win ? 2 : -1;
+  S.mental = clamp(S.mental + (win ? 4 : -5), 0, 100);
+  S.fatigue = clamp(S.fatigue + 14, 0, 100);
+  S.buddy = clamp((S.buddy === undefined ? 60 : S.buddy) + (win ? 6 : -4), 0, 100);
+  squad().forEach(function(m){
+    m.form = clamp(m.form + (win ? 3 : -3), 0, 100);
+  });
+  mlog('图结束 ' + M.us + ':' + M.them + (win ? '　这张图拿下了' : '　这张图丢了'),
+       win ? 'up' : 'dn');
+  renderMatch();
+  save();
+  if (M.mapsWon >= 2 || M.mapsLost >= 2){
+    matchEnd();
+  } else {
+    var next = M.pool.shift() || pickOne(MAPS);
+    mlog('换图：' + next.n);
+    goMap(next);
+  }
+}
+
+function matchEnd(){
+  var won = M.mapsWon >= 2;
+  var line = won ? pickOne(CAST_GOOD) : pickOne(CAST_BAD);
+  S.matches = (S.matches || 0) + 1;
+  if (won) S.wins = (S.wins || 0) + 1;
+  if (won){
+    S.bonus += M.isFinal ? 6 : 3;
+    S.mental = clamp(S.mental + (M.isFinal ? 10 : 6), 0, 100);
+    if (M.isFinal) log('总决赛拿下了 ' + M.mapsWon + ':' + M.mapsLost + '，队里把这场记进了队史。', 'up');
+  } else {
+    S.bonus -= 1;
+    S.mental = clamp(S.mental - 4, 0, 100);
+  }
+  log((won ? '比赛赢了 ' : '比赛输了 ') + M.mapsWon + ':' + M.mapsLost + '（对手 ' + M.opp + '）',
+      won ? 'up' : 'dn');
+  showMatch(false);
+  render();
+  openModal((M.isFinal ? '总决赛' : stageName()) + (won ? ' 赢了 ' : ' 输了 ') + M.mapsWon + ':' + M.mapsLost,
+    '<p>' + line + '</p><p style="color:#8b8d96;font-size:12.5px">解说席上有人这么说了一句。' +
+    '　教练组评分 ' + rank() + ' / 100　队里对他的信任 ' + Math.round(S.buddy === undefined ? 60 : S.buddy) + ' / 100</p>',
+    [{l:'回到日常', f:function(){ closeModal(); M = null; render(); }}]);
+}
+
+function callMate(){
+  if (!M || M.over) return;
+  var avail = squad().filter(function(m){ return !(M.mateUsed && M.mateUsed[m.id]); });
+  if (!avail.length){ toast('这场里每个人都叫过了'); return; }
+  var opts = avail.map(function(m){
+    var h = mateHelp(m);
+    return {l:'<b>' + m.n + '</b><small>' + m.role + ' · 磨合 ' + Math.round(m.bond) +
+      ' · 累 ' + Math.round(m.fatigue) + ' · 水平 ' + m.skill + '</small><em>本局 +' + Math.round(h * 100) + '%　' + m.tag + '</em>',
+      f:function(){
+      closeModal();
+      M.mateUsed = M.mateUsed || {};
+      M.mateUsed[m.id] = 1;
+      M.buff += h;
+      m.fatigue = clamp(m.fatigue + 8, 0, 100);
+      m.form = clamp(m.form + 2, 0, 100);
+      mlog(m.n + ' 进场帮了一把（本局 +' + Math.round(h * 100) + '%）', 'up');
+      renderMatch();
+    }};
+  });
+  openModal('叫谁', '<p>每张图每个人只能上一次，叫谁就是拿谁的体力换一局。</p>' +
+    '<p style="color:#8b8d96;font-size:12.5px">全队磨合 ' + Math.round(chem()) + ' / 100。' +
+    (M.buff ? '　这局已经有 +' + Math.round(M.buff * 100) + '% 的支援了。' : '') + '</p>', opts);
+}
+
+function doctorPause(){
+  if (!M || M.over || M.pause <= 0) return;
+  M.pause--;
+  M.buff = 0.09;
+  S.mental = clamp(S.mental + 5, 0, 100);
+  mlog('你叫了暂停。他把护腕重新缠了一遍，你说：先把第一枪打准。', 'up');
+  renderMatch();
+}
+
+function renderMatch(){
+  if (!M) return;
+  document.getElementById('mMap').textContent = M.map ? M.map.n : '';
+  document.getElementById('mScore').innerHTML = M.us + '<span>:</span>' + M.them;
+  document.getElementById('mSub').textContent =
+    '图 ' + (M.mapsWon + M.mapsLost + 1) + ' / 3　' +
+    (M.rounds < 12 ? '上半场 · 攻方' : '下半场 · 守方') +
+    '　经济 ' + M.money + '（' + ['省着打','半买','全买'][gearOf()] + '）' +
+    '　大比分 ' + M.mapsWon + ' : ' + M.mapsLost +
+    (M.over ? '　· 本图已结束' : '');
+  var total = Math.max(24, M.us + M.them);
+  var pips = '';
+  for (var i = 0; i < total; i++){
+    var c = i < M.us ? ' us' : (i < M.us + M.them ? ' them' : '');
+    pips += '<i class="pip' + c + '"></i>';
+  }
+  document.getElementById('mPips').innerHTML = pips;
+  var mech = document.getElementById('mMech');
+  if (mech) mech.textContent = (M.map && M.map.mech) ? M.map.mech : '';
+  var ml = document.getElementById('mLog');
+  ml.innerHTML = M.lines.map(function(x){
+    return '<div class="' + x.c + '">' + x.h + '</div>';
+  }).join('');
+  ml.scrollTop = ml.scrollHeight;
+  var cb = document.getElementById('mCall');
+  if (cb){
+    var left = squad().filter(function(m){ return !(M.mateUsed && M.mateUsed[m.id]); }).length;
+    cb.textContent = '叫队友（剩 ' + left + '）';
+    cb.disabled = left <= 0 || M.over;
+  }
+  var pb = document.getElementById('mPause');
+  if (pb){
+    pb.textContent = '教练暂停（剩 ' + M.pause + '）';
+    pb.disabled = M.pause <= 0 || M.over;
+  }
+  var tacBox = document.getElementById('mTac');
+  tacBox.innerHTML = '';
+  tacList().forEach(function(t){
+    var b = document.createElement('button');
+    b.innerHTML = '<b>' + t.n + '</b><small>' + t.d + '</small>';
+    b.disabled = M.over;
+    b.onclick = function(){
+      var n = (M.us >= 12 && M.them >= 12) ? 2 : 3;
+      var pick = t, idx = 0;
+      tacList().forEach(function(x, i){ if (x.k === t.k) idx = i; });
+      for (var i = 0; i < n; i++){ if (!M.over) { var L = tacList(); pick = (pick.side === sideOf()) ? pick : (L[idx] || L[0]); roundOne(pick); } }
+      renderMatch(); save();
+    };
+    tacBox.appendChild(b);
+  });
+}
+
+document.getElementById('mPause').addEventListener('click', doctorPause);
+document.getElementById('mCall').addEventListener('click', callMate);
+
+/* ---------- 渲染 ---------- */
+function renderBars(){
+  var set = function(vid, bid, val){
+    var a = document.getElementById(vid), b = document.getElementById(bid);
+    if (a) a.textContent = Math.round(val);
+    if (b) b.style.width = clamp(val, 0, 100) + '%';
+  };
+  set('vAim','bAim',S.aim); set('vIq','bIq',S.iq);
+  set('vStam','bStam',S.stam); set('vMental','bMental',S.mental);
+  set('vFat','bFat',S.fatigue);
+  var tr = clamp(Math.round(S.train || 0), 0, 100);
+  document.getElementById('vTrain').textContent = tr;
+  document.getElementById('bTrain').style.width = tr + '%';
+  var sh = Math.round(share() * 100);
+  document.getElementById('vShare').textContent = sh;
+  document.getElementById('bShare').style.width = sh + '%';
+  document.getElementById('vRank').textContent = rank();
+  document.getElementById('dayN').innerHTML = '第 ' + S.day + ' 天<small>共 ' + TOTAL + ' 天</small>';
+  updateSlots();
+}
+
+function updateSlots(){
+  var el = document.querySelector('.slots');
+  if (!el) return;
+  el.innerHTML = (document.getElementById('matchCard').style.display === 'block')
+    ? '比赛日 · 今天不上课'
+    : '今天还剩 <b>' + (2 - S.slot) + '</b> 个安排';
+}
+
+function renderRoster(){
+  var box = document.getElementById('mates');
+  if (!box) return;
+  document.getElementById('vChem').textContent = Math.round(chem());
+  document.getElementById('vSkill').textContent = Math.round(avgSkill());
+  document.getElementById('vWage').textContent = wageSum();
+  box.innerHTML = '';
+  squad().forEach(function(m){
+    var row = document.createElement('div');
+    row.className = 'mate';
+    var w = clamp(Math.round(m.form), 0, 100);
+    var tag = m.teach ? '<u>带练</u>' : (m.same ? '<u class="steal">抢位</u>' : '');
+    row.innerHTML = '<div class="l"><b>' + m.n + '</b><i>' + m.role + ' · 水平 ' + m.skill + '</i>' + tag + '</div>' +
+      '<em>磨合 ' + Math.round(m.bond) + ' · 状态 ' + Math.round(m.form) + ' · 累 ' + Math.round(m.fatigue) +
+      ' · <u>周薪 ' + m.wage + '</u></em>';
+    box.appendChild(row);
+  });
+}
+
+function renderActs(){
+  var box = document.getElementById('acts');
+  box.innerHTML = '';
+  ACTIONS.forEach(function(a){
+    var b = document.createElement('button');
+    b.className = 'act';
+    var dis = S.over || S.slot >= 2;
+    if (a.k === 'match' && S.fatigue > 88) dis = true;
+    if (a.k === 'market' && !S.marketOpen) dis = true;
+    if (S.injured > 0 && a.k !== 'rest' && a.k !== 'mental') dis = true;
+    b.disabled = dis;
+    b.innerHTML = '<b>' + a.n + '</b><span>' + a.d + '</span>';
+    b.onclick = function(){ doAct(a); };
+    box.appendChild(b);
+  });
+}
+
+function renderLog(){
+  var el = document.getElementById('log');
+  var rows = S.log.slice(-40);
+  var card = document.getElementById('logCard');
+  if (card) card.style.display = rows.length ? 'block' : 'none';
+  el.innerHTML = rows.map(function(x){
+    return '<div><span class="d">D' + x.t + '</span>' + x.h + '</div>';
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function render(){ renderBars(); renderRoster(); renderActs(); renderLog(); save(); }
+
+/* ---------- 操作 ---------- */
+function doAct(a){
+  if (S.over || S.slot >= 2) return;
+  a.run();
+  S.slot++;
+  render();
+  if (S.slot >= 2){
+    if (document.getElementById('mask').classList.contains('on')) S.pendingEnd = true;
+    else endDay();
+  }
+}
+
+function endDay(){
+  if (S.over) return;
+  // 夜里恢复
+  S.fatigue = clamp(S.fatigue - 8, 0, 100);
+  squad().forEach(function(m){
+    m.fatigue = clamp(m.fatigue - 6, 0, 100);
+  });
+  if (S.injured > 0){
+    S.injured--;
+    if (S.injured === 0) log('伤好了，能碰键盘了', 'up');
+  }
+  if (S.fatigue >= 96){
+    log('他累垮了，倒头睡了一整天', 'dn');
+    S.fatigue = 70; S.mental = clamp(S.mental - 6, 0, 100);
+  }
+  S.day++;
+  S.slot = 0;
+
+  if (S.day > TOTAL){ S.day = TOTAL; render(); showEnding(); return; }
+
+  if (S.day % 7 === 1 && S.day > 1){
+    weekly();
+  }
+  if (S.day % 7 === 2 && S.day > 2){
+    S.market = null;
+    S.marketOpen = true;
+    log('转会窗开了，人才市场换了一批人', 'up');
+  }
+  if (S.day % 7 === 0){
+    render();
+    startMatch();
+    return;
+  }
+  render();
+  maybeEvent();
+}
+
+function weekly(){
+  var r = rank();
+  var msg;
+  if (r >= 68) msg = '教练组觉得他能上二队首发了';
+  else if (r >= 50) msg = '教练组说他「有点样子了」';
+  else if (r >= 35) msg = '教练组说他还在正轨外面';
+  else msg = '教练组开始不太提他了';
+  log('第 ' + Math.floor((S.day-1)/7) + ' 周考核：' + msg, r >= 50 ? 'up' : '');
+  toast(msg);
+}
+
+function maybeEvent(){
+  if (S.over) return;
+  if (Math.random() > 0.55) return;
+  var ev = EVENTS[rnd(EVENTS.length)];
+  openModal(ev.t, '<p>' + ev.p + '</p>', ev.o.map(function(o){
+    return {l:o.l, f:function(){ o.e(); closeModal(); render(); }};
+  }));
+}
+
+function openModal(title, body, opts){
+  document.getElementById('mTitle').textContent = title;
+  var b = document.getElementById('mBody');
+  b.innerHTML = body;
+  opts.forEach(function(o){
+    var btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = o.l;
+    btn.onclick = o.f;
+    b.appendChild(btn);
+  });
+  document.getElementById('mask').classList.add('on');
+}
+function closeModal(){
+  document.getElementById('mask').classList.remove('on');
+  if (S.pendingEnd){
+    // 用微任务而不是 setTimeout：后台标签页里定时器会被节流，一天就卡住不结束
+    Promise.resolve().then(function(){
+      if (document.getElementById('mask').classList.contains('on')) return;
+      S.pendingEnd = false;
+      endDay();
+    });
+  }
+}
+
+var DEXKEY = 'qingxun-dex-v1';
+function dexLoad(){ try{ return JSON.parse(localStorage.getItem(DEXKEY) || '[]'); }catch(e){ return []; } }
+function dexAdd(t){ try{ var a = dexLoad(); if (a.indexOf(t) < 0){ a.push(t); localStorage.setItem(DEXKEY, JSON.stringify(a)); } }catch(e){} }
+var ALL_ENDINGS = ['首发','首发 · 悟出来的','首发 · 被人托起来的','轮换','轮换 · 慢热','被高估的轮换','替补','替补 · 差点走了','离队','离队 · 他自己走的'];
+
+function showEnding(){
+  var r = rank();
+  var tr = Math.round(S.train || 0);
+  var ep = S.ep || 0, solo = S.solo || 0, cb = S.carriedBy || 0;
+  var final = Math.round(tr * 0.68 + r * 0.32 - (S.blind || 0) * 0.05);
+  var title, text, after;
+  if (final >= 60){
+    if (ep >= 3){
+      title = '首发 · 悟出来的';
+      text = '三十天后，名单上第一行是他。他站在台上往下看，找到你，比了个手势——那个手势是你们练枪时约的。';
+      after = '后来队里都传他「那个冬天开窍了」，没人知道那几次是他自己坐在训练室发呆时想通的。他自己也说不清，只说：忽然就懂了。';
+    } else if (cb > solo * 1.4){
+      title = '首发 · 被人托起来的';
+      text = '他进了首发。宣布那天他笑得很用力，散会后却问你一句：这里面有多少是我自己打的？';
+      after = '他不知道的是，教练在会议室里说过：这孩子现在能上场，一半是队友替他挡的。挡得住一年，挡不住三年。';
+    } else {
+      title = '首发';
+      text = '三十天后，名单上第一行是他。他站在台上往下看，找到你，比了个手势——那个手势是你们练枪时约的。';
+      after = '那一年他打了 47 场，输了 19 场。他后来说，输的那 19 场比赢的 28 场记得清楚得多。';
+    }
+  } else if (final >= 45){
+    if (cb > solo * 1.4 && (S.blind || 0) >= 25){
+      title = '被高估的轮换';
+      text = '战绩很好看，名单上却没有他。教练私下说：赢的那些局，替他兜住的东西太多了——顺风里没人看得出来。';
+      after = '第二年他换了个队，没人替他兜了，第一场就 0:13。那之后他反倒开始长起来了。';
+    } else if (ep >= 2){
+      title = '轮换 · 慢热';
+      text = '他没进首发，但每场都能上两局。教练说再熬一年。他把这句话记在手机备忘录里。';
+      after = '慢热这件事，在名单上吃亏，在职业生涯里不吃亏——他后来打了六年，比他同期的首发都久。';
+    } else {
+      title = '轮换';
+      text = '他没进首发，但每场都能上两局。教练说再熬一年。他把这句话记在手机备忘录里。';
+      after = '他把「再熬一年」写在了便当盒盖子上。第二年他还是在轮换里。';
+    }
+  } else if (final >= 30){
+    if (S.mental < 32){
+      title = '替补 · 差点走了';
+      text = '名单上是他的名字，后面写着替补。那年冬天他差点退队，行李箱拉到了门口又放下。';
+      after = '留下来不是因为想通了，是因为舍不得那台机器。有些坚持没有那么动人，就是懒得走。';
+    } else {
+      title = '替补';
+      text = '名单上是他的名字，后面写着替补。他还是每天第一个到训练室，虽然没人要求他。';
+      after = '教练后来跟人提起他，说的是「那孩子每天都第一个到」——提了三年，没提过他的成绩。';
+    }
+  } else {
+    if (ep >= 3){
+      title = '离队 · 他自己走的';
+      text = '他自己收拾了箱子。走之前把键盘留给了你，说这个手感好，别的孩子会用得上。';
+      after = '三个月后他给你发来一段视频：他在另一个赛区的预选赛上，一个人打完了加时。名单是别人给的，路是自己走的。';
+    } else {
+      title = '离队';
+      text = '他自己收拾了箱子。走之前把键盘留给了你，说这个手感好，别的孩子会用得上。';
+      after = '他后来去读了书。很多年后他说，那三十天教会他的不是怎么打枪，是怎么面对自己不行。';
+    }
+  }
+  S.over = true; S.ending = title;
+  dexAdd(title);
+  var dex = dexLoad();
+  save();
+  openModal('三十天 · ' + title,
+    '<p>' + text + '</p>' +
+    '<p style="color:#6b5c47">' + after + '</p>' +
+    '<p style="color:#8b8d96;font-size:12.5px">他自己练出来的 ' + tr + ' / 100　教练组评分 ' + r +
+    ' / 100　→ 名单判 ' + final + ' / 100<br>枪法 ' + Math.round(S.aim) + '　战术 ' + Math.round(S.iq) +
+    '　体能 ' + Math.round(S.stam) + '　心态 ' + Math.round(S.mental) +
+    '　隐患 ' + Math.round(S.blind || 0) +
+    '<br>队伍战绩 ' + (S.wins || 0) + ' 胜 / ' + (S.matches || 0) + ' 场　自己扛下的局 ' + solo +
+    '　队友收的局 ' + cb + '　想通 ' + ep + ' 次' +
+    '<br><span style="color:#a08a6a">结局图鉴 ' + dex.length + ' / ' + ALL_ENDINGS.length + '：' +
+    ALL_ENDINGS.map(function(t){ return dex.indexOf(t) >= 0 ? '✓' + t : '·'; }).join('　') + '</span></p>',
+    [{l:'进入职业之路 →', f:function(){ location.href = '职业之路.html'; }},
+     {l:'再来一轮（重新开始）', f:function(){ localStorage.removeItem(KEY); S = JSON.parse(JSON.stringify(DEF)); closeModal(); render(); }}]);
+}
+
+var toastT = null;
+function toast(t){
+  var el = document.getElementById('toast');
+  el.textContent = t;
+  el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ el.classList.remove('on'); }, 1800);
+}
+
+/* ---------- 存档续玩 ---------- */
+if (S.day > 1 && !S.over){
+  setTimeout(function(){
+    openModal('接着养', '<p>上次你停在第 ' + S.day + ' 天。他还在等你今天的两个安排。</p>',
+      [{l:'继续', f:function(){ closeModal(); }}]);
+  }, 260);
+}
+if (S.over){ setTimeout(showEnding, 200); }
+
+if (S.slot >= 2 && !S.over) endDay();
+render();
+window.__dbg={start:startMatch,getM:function(){return M;},getS:function(){return S;},end:endDay};
+})();
+</script>
+</body>
+</html>

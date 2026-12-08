@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>梧桐鱼的小游戏</title>
+<style>
+:root{--ink:#080f15;--cream:#ece8e1;--muted:#7d8d96;--dim:#57686f;--red:#ff4655;--line:rgba(236,232,225,.13)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;background:var(--ink);color:var(--cream);
+  font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;
+  padding:34px 16px calc(34px + env(safe-area-inset-bottom));
+  background-image:
+    radial-gradient(1000px 480px at 50% -10%, rgba(255,70,85,.17), transparent 62%),
+    radial-gradient(700px 400px at 90% 108%, rgba(34,211,176,.09), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(236,232,225,.03) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgba(236,232,225,.03) 0 1px, transparent 1px 44px);
+  background-attachment:fixed
+}
+.main{width:100%;max-width:460px}
+.brand{display:flex;align-items:center;gap:8px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.brand i{width:7px;height:7px;background:var(--red);box-shadow:0 0 10px rgba(255,70,85,.9);display:block}
+h1{margin:10px 0 0;font-size:23px;font-weight:800;letter-spacing:.24em;line-height:1.15}
+.rule{width:44px;height:2px;margin:12px 0 8px;background:linear-gradient(90deg,var(--red),transparent)}
+.sub{margin:0 0 22px;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+a.card{
+  position:relative;display:block;text-decoration:none;color:inherit;
+  padding:15px 16px;margin-bottom:10px;
+  background:linear-gradient(162deg,rgba(23,40,50,.94),rgba(9,18,24,.97));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  transition:border-color .18s,background .18s,transform .12s
+}
+a.card::before{content:"";position:absolute;left:0;top:0;width:30px;height:2px;background:linear-gradient(90deg,var(--red),transparent)}
+a.card:active{transform:translateY(1px)}
+a.card:hover{border-color:rgba(255,70,85,.5);background:rgba(255,70,85,.06)}
+a.card b{display:block;font-size:16px;font-weight:700;letter-spacing:.05em}
+a.card span{display:block;margin-top:6px;font-size:11.5px;line-height:1.6;color:var(--muted);letter-spacing:.02em}
+a.card em{
+  display:inline-block;margin-top:9px;font-style:normal;font-size:9px;letter-spacing:.18em;
+  text-transform:uppercase;color:#ffb7bd;border:1px solid rgba(255,70,85,.34);padding:3px 7px;
+  clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)
+}
+.foot{margin-top:18px;text-align:center;font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:#41525b}
+</style></head><body>
+<div class="main">
+  <div class="brand"><i></i>WUTONGYU · GAMES</div>
+  <h1>小 游 戏</h1>
+  <div class="rule"></div>
+  <p class="sub">手机上直接点开就能玩 · 不联网</p>
+
+  <a class="card" href="qingxun.html">
+    <b>青训日记</b>
+    <span>带一个十七岁的孩子三十天，每天两个安排。第 7、14、21、28 天有比赛，BO3，攻守要换边。</span>
+    <em>养成 · 约 15 分钟</em>
+  </a>
+  <a class="card" href="pro.html">
+    <b>职业之路</b>
+    <span>接着青训那一年往下打：签队伍、坐看台、抢首发，十二年，最后看你在名单上留下什么。</span>
+    <em>经营 · 比前作长</em>
+  </a>
+  <a class="card" href="tomato.html">
+    <b>合成番茄</b>
+    <span>点一下落一颗芽，两颗同级合成更大一级。堆过虚线就结束。</span>
+    <em>消消乐 · 随手一局</em>
+  </a>
+  <a class="card" href="clothesline.html">
+    <b>晾衣绳</b>
+    <span>五件衣服，风在吹。挪、翻、收——看明天早上干了没有。</span>
+    <em>小策略 · 六天</em>
+  </a>
+  <div class="foot">梧桐鱼 · 自己做的</div>
+</div>
+</body></html>
