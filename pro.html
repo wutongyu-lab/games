@@ -589,6 +589,8 @@ var ACTS = [
    run:function(){ var g = lean(S.aim, 1.5); S.aim = clamp(S.aim + g, 0, 100); grow(9); log('练枪到关灯，枪法 +' + g.toFixed(1), 'up'); }},
   {k:'iq',   n:'战术课', s:'背点位、拆配合　＋战术，疲劳少一点', cost:0,
    run:function(){ var g = lean(S.iq, 1.5 * (1 + 0.5 * Math.min(2, S.coach || 0))); S.iq = clamp(S.iq + g, 0, 100); grow(5); log('战术课，战术 +' + g.toFixed(1), 'up'); }},
+  {k:'run',  n:'体能训练', s:'跑圈、核心，撑得住一整场　＋体能，累', cost:0,
+   run:function(){ var g = Math.max(0.4, 1.9 - S.stam * 0.014); S.stam = clamp(S.stam + g, 0, 100); grow(12); log('跑了八公里，体能 +' + g.toFixed(1), 'up'); }},
   {k:'team', n:'团队合练', s:'五个人一起打一晚上　＋磨合', cost:0,
    run:function(){ S.chem = clamp(S.chem + 3, 0, 100); grow(9); log('团队合练，磨合 +3', 'up'); }},
   {k:'rehab', n:'理疗', s:'把手养回来　－疲劳，花钱 2 万', cost:2,
@@ -679,6 +681,7 @@ function matchDay(){
   M = {mapW:0, mapL:0, us:0, them:0, rounds:0, map:1, over:false, oppStr:oppStr,
        opp: (S.year >= 2 ? pick(['EDG','狼队','BLG','天禄','NIP','SEN','FNC','VIT','PRX','LEV','EG','KC']) : pick(['太原铁骑','海城钢索','南屿','雾港','长风'])), lines:[]};
 
+  setStyle();
   var body;
   var line0 = '<p style="color:#8b8d96;font-size:12.5px">这一场教练排的首发里' +
     (S.starter ? '有你。' : '<span class="bench">没有你 —— 轮换席上坐着看。</span>') +
@@ -692,12 +695,14 @@ function matchDay(){
     var names = ot.r.map(function(p){ return p.n; });
     M.star = names[0];
     body = '<p>对手：<b>' + ot.n + '</b>（强度 ' + oppStr + '）</p>' +
-      '<p style="color:#8b8d96;font-size:12.5px">对面阵容：' + names.join('、') + '</p>' + line0;
+      '<p style="color:#8b8d96;font-size:12.5px">对面阵容：' + names.join('、') + '</p>' +
+      '<p style="color:#8b8d96;font-size:12.5px">看录像：对面爱打「' + M.styleName + '」——' + M.styleHint + '</p>' + line0;
   } else {
     var star = pick(SUB);
     M.star = star.n;
     body = '<p>对手：<b>' + M.opp + '</b>（强度 ' + Math.round(oppStr) + '）</p>' +
-      '<p style="color:#8b8d96;font-size:12.5px">对面有个老熟人：' + star.n + '（' + star.r + '）</p>' + line0;
+      '<p style="color:#8b8d96;font-size:12.5px">对面有个老熟人：' + star.n + '（' + star.r + '）</p>' +
+      '<p style="color:#8b8d96;font-size:12.5px">教练说：这队爱打「' + M.styleName + '」——' + M.styleHint + '</p>' + line0;
   }
   openModal('第 ' + ((S.day / MATCH_EVERY) | 0) + ' 场 · ' + ['', '季前赛', '常规赛', '季后赛'][S.stage],
     body, [{l: S.starter ? '上场' : '坐到看台', f:function(){ closeModal(); startMap(); }}]);
@@ -719,11 +724,30 @@ function pRound(t){
   p += S.mental < 15 ? -0.05 : 0;
   return clamp(p, 0.05, 0.95);
 }
+var STYLES = {
+  rush:  {n:'快攻', hint:'对面爱五个人一起冲，前三十秒就见人'},
+  slow:  {n:'慢控', hint:'对面很磨，先控图再往里收'},
+  hold:  {n:'守点', hint:'对面喜欢蹲点架枪，等人来送'},
+  mix:   {n:'混着来', hint:'对面看不出固定套路，跟着局面走'}
+};
+/* 我方的三种打法，克制关系：突击克慢控、慢控克守点、守点克快攻 */
 var TACTICS = [
-  {n:'稳一手', b: 0.04, s:'打出该有的，学得少'},
-  {n:'拼一把', b:-0.04, s:'敢冲，输赢都快'},
-  {n:'改节奏', b: 0.01, s:'换套路，看临场'}
+  {k:'rush', n:'抢攻突击', s:'五个人压上去，赌对面还没落位'},
+  {k:'slow', n:'慢控图', s:'先拿中路，再决定打哪边'},
+  {k:'hold', n:'架枪守点', s:'稳着，等人进来'}
 ];
+var BEATS = {rush:'slow', slow:'hold', hold:'rush'};
+
+function setStyle(){
+  var k = pick(['rush','slow','hold','mix','rush','slow','hold']);
+  M.style = k; M.styleName = STYLES[k].n; M.styleHint = STYLES[k].hint;
+}
+function tacticB(t){
+  if (!t || !t.k || M.style === 'mix') return (t && t.k) ? 0.02 : 0;
+  if (BEATS[t.k] === M.style) return 0.08;   // 克到了
+  if (BEATS[M.style] === t.k) return -0.05;  // 被克
+  return 0.01;
+}
 
 function playRounds(t){
   for (var i = 0; i < 3 && !M.over; i++){
@@ -737,7 +761,7 @@ function playRounds(t){
       S.mental = clamp(S.mental - 0.3, 0, 100);
       S.starter && (S.iq = clamp(S.iq + 0.1, 0, 100));
     }
-    M.lines.push({h: '第 ' + M.rounds + ' 局 · ' + t.n + ' → ' + (win ? '<span class="up">拿下</span>' : '<span class="dn">丢了</span>') + '　' + M.us + ':' + M.them, c: win ? 'up' : 'dn'});
+    M.lines.push({h: '第 ' + M.rounds + ' 局 · ' + t.n + (t.b > 0.05 ? '（吃住了）' : (t.b < 0 ? '（被看穿）' : '')) + ' → ' + (win ? '<span class="up">拿下</span>' : '<span class="dn">丢了</span>') + '　' + M.us + ':' + M.them, c: win ? 'up' : 'dn'});
     if (M.us >= 13 && M.us - M.them >= 2) { return endMap(true); }
     if (M.them >= 13 && M.them - M.us >= 2) { return endMap(false); }
     if (M.us === 12 && M.them === 12){ M.lines.push({h:'12:12 —— 加时', c:''}); }
@@ -803,7 +827,7 @@ function renderMatch(){
   var wrap = document.getElementById('matchCardWrap');
   wrap.style.display = 'block';
   var html = '<div class="mhead"><div class="map">' + M.opp + '</div><div class="sc">' + M.us + '<span>:</span>' + M.them + '</div></div>' +
-    '<div class="msub">第 ' + M.map + ' 张图 · 共三张 · 图分 ' + M.mapW + ':' + M.mapL + '　第 ' + (M.rounds + 1) + ' 局</div>' +
+    '<div class="msub">第 ' + M.map + ' 张图 · 图分 ' + M.mapW + ':' + M.mapL + '　第 ' + (M.rounds + 1) + ' 局　对面：' + (M.styleName || '') + '</div>' +
     '<div class="pips">';
   for (var i = 0; i < Math.max(M.us + M.them, 1); i++) html += '<div class="pip ' + (i < M.us ? 'us' : 'them') + '"></div>';
   html += '</div><div class="mlog" id="mlogBox">' + M.lines.slice(-6).map(function(l){ return '<div class="' + l.c + '">' + l.h + '</div>'; }).join('') + '</div>';
@@ -821,7 +845,11 @@ function renderMatch(){
     b.onclick = function(){
       if (b.dataset.watch){
         playRounds({n:'看着', b:0});
-      } else playRounds(TACTICS[+b.dataset.i]);
+      } else {
+        var tt = TACTICS[+b.dataset.i];
+        tt = {k:tt.k, n:tt.n, b: tacticB(tt)};
+        playRounds(tt);
+      }
     };
   });
   var lgb = document.getElementById('mlogBox'); if (lgb) lgb.scrollTop = lgb.scrollHeight;
