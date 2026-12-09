@@ -205,6 +205,33 @@
   #matchCard{padding:8px 10px;}
   .mlog{max-height:104px !important;overflow:auto;font-size:11px;line-height:1.7;}
   .line,#line,.stat-line{margin:3px 0;font-size:12px;}
+
+  /* 手机上别用两列：字会被挤断 */
+  @media (max-width:520px){
+    #mates{display:block;}
+    #acts,.acts,#actions{display:flex;flex-direction:column;gap:2px;}
+    .act{font-size:13px;padding:7px 2px;}
+    .act span{font-size:11px;}
+    .book{width:100%;}
+    #modal{width:100%;max-height:88vh;}
+    #modalWrap{padding:10px;}
+  }
+
+
+  @media (max-width:430px){
+    .book{padding:12px 8px 14px 22px;}
+    .head h1{font-size:18px;letter-spacing:.04em;}
+    .dayline{font-size:11px;letter-spacing:0;}
+    #mates .mate{font-size:11px;gap:2px;}
+    #mates .mate .l i{font-size:10px;}
+    #mates .mate em{font-size:9.5px;}
+  }
+
+  @media (max-width:430px){
+    .book::before,.book::after{display:none;}
+    .book{padding:12px 10px 14px 10px;}
+    body{padding:8px 4px 14px;}
+  }
 </style>
 <style>
   /* 职业之路多加的几块 */
@@ -1116,6 +1143,47 @@ function maybeIntro(){ try{ if (!localStorage.getItem('pro-intro-v1')) setTimeou
 })();
 
 
+</script>
+<style id="helpcss">
+#helpBtn{position:fixed;right:12px;top:12px;z-index:9998;padding:7px 13px;border:none;border-radius:16px;
+  background:rgba(40,40,40,.62);color:#fff;font-size:13px;font-family:system-ui,sans-serif;cursor:pointer;
+  letter-spacing:.5px;backdrop-filter:blur(4px)}
+#helpBtn:hover{background:rgba(40,40,40,.82)}
+#helpMask{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.38)}
+#helpMask.on{display:flex}
+#helpCard{max-width:min(420px,86vw);max-height:80vh;overflow:auto;background:#fdfaf3;color:#3b362e;
+  border-radius:14px;padding:22px 24px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:14px}
+#helpCard h3{margin:0 0 10px;font-size:16px;letter-spacing:1px}
+#helpCard ol{margin:0;padding-left:20px}
+#helpCard li{margin:5px 0}
+#helpCard .tip{margin-top:12px;font-size:12.5px;color:#7a7166;border-top:1px dashed #d9d1c2;padding-top:10px}
+#helpCard .ok{margin-top:14px;text-align:right}
+#helpCard .ok button{border:none;background:#5b5245;color:#fff;border-radius:10px;padding:7px 18px;
+  font-size:13px;cursor:pointer}
+</style>
+<button id="helpBtn" type="button">玩法</button>
+<div id="helpMask"><div id="helpCard">
+  <h3>职业之路 · 玩法</h3>
+  <ol>
+  <li><b>一个赛季 36 天</b>，每天两个安排；赛季结束进下一年。</li>
+  <li><b>比赛前选战术</b>：抢攻突击、慢控图、架枪守点，三种相克——快吃慢、慢吃守、守吃快。对面打法会写在开赛弹窗上。</li>
+  <li><b>钱能买时间</b>：换鼠标、请教练、理疗、寄钱回家、请队友吃饭。钱不够就只能自己练。</li>
+  <li><b>疲劳高会打崩，心态低影响关键局。</b>体能决定他能不能连着打满一整场。</li>
+  <li><b>退役那天</b>看的是名单上留下了什么，不是拿了几个冠军。</li>
+  </ol>
+  <div class="tip">每年只给一两次机会改队伍，别指望靠换人赢。前作是青训那三十天，这一作从此往下走。</div>
+  <div class="ok"><button id="helpOk" type="button">知道了</button></div>
+</div></div>
+<script>
+(function(){
+  var m=document.getElementById('helpMask');
+  document.getElementById('helpBtn').onclick=function(e){e.stopPropagation();m.classList.add('on');};
+  document.getElementById('helpOk').onclick=function(){m.classList.remove('on');};
+  m.onclick=function(e){if(e.target===m)m.classList.remove('on');};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')m.classList.remove('on');});
+})();
 </script>
 </body>
 </html>

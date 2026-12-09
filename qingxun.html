@@ -201,6 +201,33 @@
   .act{font-size:12.5px;padding:5px 2px;}
   .act span{font-size:10.5px;}
   .logbox{max-height:90px;}
+
+  /* 手机上别用两列：字会被挤断 */
+  @media (max-width:520px){
+    #mates{display:block;}
+    #acts,.acts,#actions{display:flex;flex-direction:column;gap:2px;}
+    .act{font-size:13px;padding:7px 2px;}
+    .act span{font-size:11px;}
+    .book{width:100%;}
+    #modal{width:100%;max-height:88vh;}
+    #modalWrap{padding:10px;}
+  }
+
+
+  @media (max-width:430px){
+    .book{padding:12px 8px 14px 22px;}
+    .head h1{font-size:18px;letter-spacing:.04em;}
+    .dayline{font-size:11px;letter-spacing:0;}
+    #mates .mate{font-size:11px;gap:2px;}
+    #mates .mate .l i{font-size:10px;}
+    #mates .mate em{font-size:9.5px;}
+  }
+
+  @media (max-width:430px){
+    .book::before,.book::after{display:none;}
+    .book{padding:12px 10px 14px 10px;}
+    body{padding:8px 4px 14px;}
+  }
 </style>
 </head>
 <body>
@@ -1275,6 +1302,47 @@ if (!localStorage.getItem('qingxun-intro-v1')){
   setTimeout(function(){ showIntro(0); }, 400);
 }
 
+})();
+</script>
+<style id="helpcss">
+#helpBtn{position:fixed;right:12px;top:12px;z-index:9998;padding:7px 13px;border:none;border-radius:16px;
+  background:rgba(40,40,40,.62);color:#fff;font-size:13px;font-family:system-ui,sans-serif;cursor:pointer;
+  letter-spacing:.5px;backdrop-filter:blur(4px)}
+#helpBtn:hover{background:rgba(40,40,40,.82)}
+#helpMask{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.38)}
+#helpMask.on{display:flex}
+#helpCard{max-width:min(420px,86vw);max-height:80vh;overflow:auto;background:#fdfaf3;color:#3b362e;
+  border-radius:14px;padding:22px 24px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:14px}
+#helpCard h3{margin:0 0 10px;font-size:16px;letter-spacing:1px}
+#helpCard ol{margin:0;padding-left:20px}
+#helpCard li{margin:5px 0}
+#helpCard .tip{margin-top:12px;font-size:12.5px;color:#7a7166;border-top:1px dashed #d9d1c2;padding-top:10px}
+#helpCard .ok{margin-top:14px;text-align:right}
+#helpCard .ok button{border:none;background:#5b5245;color:#fff;border-radius:10px;padding:7px 18px;
+  font-size:13px;cursor:pointer}
+</style>
+<button id="helpBtn" type="button">玩法</button>
+<div id="helpMask"><div id="helpCard">
+  <h3>青训日记 · 玩法</h3>
+  <ol>
+  <li><b>每天两个安排</b>。点完两个就睡到第二天。</li>
+  <li><b>五个数值互相拉扯</b>：练枪涨枪法，也涨疲劳；累了比赛会打崩。</li>
+  <li><b>第 7、14、21、28 天有比赛</b>，BO3，攻守要换边。赛前要禁图，局间要选战术。</li>
+  <li><b>名次看两样</b>：他自己（内训里长出来的）占 0.68，教练组评分占 0.32。</li>
+  <li><b>赢球不等于他在长</b>：队友越强，关键局越容易被他们拿走，他一场里要自己扛的越少。</li>
+  </ol>
+  <div class="tip">别一直押训练。他要能在场上被逼着扛，才算真的长出来。名单上第七行用铅笔写，意思是随时能擦掉。</div>
+  <div class="ok"><button id="helpOk" type="button">知道了</button></div>
+</div></div>
+<script>
+(function(){
+  var m=document.getElementById('helpMask');
+  document.getElementById('helpBtn').onclick=function(e){e.stopPropagation();m.classList.add('on');};
+  document.getElementById('helpOk').onclick=function(){m.classList.remove('on');};
+  m.onclick=function(e){if(e.target===m)m.classList.remove('on');};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')m.classList.remove('on');});
 })();
 </script>
 </body>

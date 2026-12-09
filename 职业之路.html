@@ -186,6 +186,25 @@
   #mBody p.q{color:#8a7050;border-left:2px solid #d8c9a8;padding-left:10px;}
   #mBody p.hl{font-size:15px;color:#2f2822;}
   #mBody .step{font-size:11px;color:#a4967f;letter-spacing:.1em;margin-bottom:8px;}
+
+  /* ---- 紧凑排版：一屏放得下，不用上下翻 ---- */
+  body{padding:10px 8px 16px;}
+  .book,main,.paper{padding:14px 16px 16px 34px;}
+  .head h1,#title{font-size:23px;}
+  .him{grid-template-columns:repeat(5,1fr);gap:3px;margin:6px 0 4px;}
+  .him i{font-size:11px;padding:2px 5px;}
+  .him i b{font-size:12px;}
+  #mates{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;}
+  #mates .mate{font-size:11.5px;padding:3px 1px;}
+  #mates .mate .l i{font-size:10.5px;}
+  #mates .mate em{font-size:10.5px;}
+  #acts{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;gap:0;}
+  .act{font-size:12.5px;padding:5px 2px;}
+  .act span{font-size:10.5px;}
+  .logbox{max-height:84px;}
+  #matchCard{padding:8px 10px;}
+  .mlog{max-height:104px !important;overflow:auto;font-size:11px;line-height:1.7;}
+  .line,#line,.stat-line{margin:3px 0;font-size:12px;}
 </style>
 <style>
   /* 职业之路多加的几块 */
@@ -275,7 +294,7 @@
 "use strict";
 
 var KEY = 'zhiye-save-v1', DEXKEY = 'zhiye-dex-v1';
-var TOTAL = 36, STAGE_LEN = 12, MATCH_EVERY = 3;
+var TOTAL = 36, STAGE_LEN = 12, MATCH_EVERY = 2;
 var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
 var rnd = function(n){ return Math.floor(Math.random()*n); };
 var pick = function(a){ return a[rnd(a.length)]; };
@@ -570,6 +589,8 @@ var ACTS = [
    run:function(){ var g = lean(S.aim, 1.5); S.aim = clamp(S.aim + g, 0, 100); grow(9); log('练枪到关灯，枪法 +' + g.toFixed(1), 'up'); }},
   {k:'iq',   n:'战术课', s:'背点位、拆配合　＋战术，疲劳少一点', cost:0,
    run:function(){ var g = lean(S.iq, 1.5 * (1 + 0.5 * Math.min(2, S.coach || 0))); S.iq = clamp(S.iq + g, 0, 100); grow(5); log('战术课，战术 +' + g.toFixed(1), 'up'); }},
+  {k:'run',  n:'体能训练', s:'跑圈、核心，撑得住一整场　＋体能，累', cost:0,
+   run:function(){ var g = Math.max(0.4, 1.9 - S.stam * 0.014); S.stam = clamp(S.stam + g, 0, 100); grow(12); log('跑了八公里，体能 +' + g.toFixed(1), 'up'); }},
   {k:'team', n:'团队合练', s:'五个人一起打一晚上　＋磨合', cost:0,
    run:function(){ S.chem = clamp(S.chem + 3, 0, 100); grow(9); log('团队合练，磨合 +3', 'up'); }},
   {k:'rehab', n:'理疗', s:'把手养回来　－疲劳，花钱 2 万', cost:2,
@@ -660,6 +681,7 @@ function matchDay(){
   M = {mapW:0, mapL:0, us:0, them:0, rounds:0, map:1, over:false, oppStr:oppStr,
        opp: (S.year >= 2 ? pick(['EDG','狼队','BLG','天禄','NIP','SEN','FNC','VIT','PRX','LEV','EG','KC']) : pick(['太原铁骑','海城钢索','南屿','雾港','长风'])), lines:[]};
 
+  setStyle();
   var body;
   var line0 = '<p style="color:#8b8d96;font-size:12.5px">这一场教练排的首发里' +
     (S.starter ? '有你。' : '<span class="bench">没有你 —— 轮换席上坐着看。</span>') +
@@ -673,12 +695,14 @@ function matchDay(){
     var names = ot.r.map(function(p){ return p.n; });
     M.star = names[0];
     body = '<p>对手：<b>' + ot.n + '</b>（强度 ' + oppStr + '）</p>' +
-      '<p style="color:#8b8d96;font-size:12.5px">对面阵容：' + names.join('、') + '</p>' + line0;
+      '<p style="color:#8b8d96;font-size:12.5px">对面阵容：' + names.join('、') + '</p>' +
+      '<p style="color:#8b8d96;font-size:12.5px">看录像：对面爱打「' + M.styleName + '」——' + M.styleHint + '</p>' + line0;
   } else {
     var star = pick(SUB);
     M.star = star.n;
     body = '<p>对手：<b>' + M.opp + '</b>（强度 ' + Math.round(oppStr) + '）</p>' +
-      '<p style="color:#8b8d96;font-size:12.5px">对面有个老熟人：' + star.n + '（' + star.r + '）</p>' + line0;
+      '<p style="color:#8b8d96;font-size:12.5px">对面有个老熟人：' + star.n + '（' + star.r + '）</p>' +
+      '<p style="color:#8b8d96;font-size:12.5px">教练说：这队爱打「' + M.styleName + '」——' + M.styleHint + '</p>' + line0;
   }
   openModal('第 ' + ((S.day / MATCH_EVERY) | 0) + ' 场 · ' + ['', '季前赛', '常规赛', '季后赛'][S.stage],
     body, [{l: S.starter ? '上场' : '坐到看台', f:function(){ closeModal(); startMap(); }}]);
@@ -700,11 +724,30 @@ function pRound(t){
   p += S.mental < 15 ? -0.05 : 0;
   return clamp(p, 0.05, 0.95);
 }
+var STYLES = {
+  rush:  {n:'快攻', hint:'对面爱五个人一起冲，前三十秒就见人'},
+  slow:  {n:'慢控', hint:'对面很磨，先控图再往里收'},
+  hold:  {n:'守点', hint:'对面喜欢蹲点架枪，等人来送'},
+  mix:   {n:'混着来', hint:'对面看不出固定套路，跟着局面走'}
+};
+/* 我方的三种打法，克制关系：突击克慢控、慢控克守点、守点克快攻 */
 var TACTICS = [
-  {n:'稳一手', b: 0.04, s:'打出该有的，学得少'},
-  {n:'拼一把', b:-0.04, s:'敢冲，输赢都快'},
-  {n:'改节奏', b: 0.01, s:'换套路，看临场'}
+  {k:'rush', n:'抢攻突击', s:'五个人压上去，赌对面还没落位'},
+  {k:'slow', n:'慢控图', s:'先拿中路，再决定打哪边'},
+  {k:'hold', n:'架枪守点', s:'稳着，等人进来'}
 ];
+var BEATS = {rush:'slow', slow:'hold', hold:'rush'};
+
+function setStyle(){
+  var k = pick(['rush','slow','hold','mix','rush','slow','hold']);
+  M.style = k; M.styleName = STYLES[k].n; M.styleHint = STYLES[k].hint;
+}
+function tacticB(t){
+  if (!t || !t.k || M.style === 'mix') return (t && t.k) ? 0.02 : 0;
+  if (BEATS[t.k] === M.style) return 0.08;   // 克到了
+  if (BEATS[M.style] === t.k) return -0.05;  // 被克
+  return 0.01;
+}
 
 function playRounds(t){
   for (var i = 0; i < 3 && !M.over; i++){
@@ -718,7 +761,7 @@ function playRounds(t){
       S.mental = clamp(S.mental - 0.3, 0, 100);
       S.starter && (S.iq = clamp(S.iq + 0.1, 0, 100));
     }
-    M.lines.push({h: '第 ' + M.rounds + ' 局 · ' + t.n + ' → ' + (win ? '<span class="up">拿下</span>' : '<span class="dn">丢了</span>') + '　' + M.us + ':' + M.them, c: win ? 'up' : 'dn'});
+    M.lines.push({h: '第 ' + M.rounds + ' 局 · ' + t.n + (t.b > 0.05 ? '（吃住了）' : (t.b < 0 ? '（被看穿）' : '')) + ' → ' + (win ? '<span class="up">拿下</span>' : '<span class="dn">丢了</span>') + '　' + M.us + ':' + M.them, c: win ? 'up' : 'dn'});
     if (M.us >= 13 && M.us - M.them >= 2) { return endMap(true); }
     if (M.them >= 13 && M.them - M.us >= 2) { return endMap(false); }
     if (M.us === 12 && M.them === 12){ M.lines.push({h:'12:12 —— 加时', c:''}); }
@@ -784,7 +827,7 @@ function renderMatch(){
   var wrap = document.getElementById('matchCardWrap');
   wrap.style.display = 'block';
   var html = '<div class="mhead"><div class="map">' + M.opp + '</div><div class="sc">' + M.us + '<span>:</span>' + M.them + '</div></div>' +
-    '<div class="msub">第 ' + M.map + ' 张图 · 共三张 · 图分 ' + M.mapW + ':' + M.mapL + '　第 ' + (M.rounds + 1) + ' 局</div>' +
+    '<div class="msub">第 ' + M.map + ' 张图 · 图分 ' + M.mapW + ':' + M.mapL + '　第 ' + (M.rounds + 1) + ' 局　对面：' + (M.styleName || '') + '</div>' +
     '<div class="pips">';
   for (var i = 0; i < Math.max(M.us + M.them, 1); i++) html += '<div class="pip ' + (i < M.us ? 'us' : 'them') + '"></div>';
   html += '</div><div class="mlog" id="mlogBox">' + M.lines.slice(-6).map(function(l){ return '<div class="' + l.c + '">' + l.h + '</div>'; }).join('') + '</div>';
@@ -802,7 +845,11 @@ function renderMatch(){
     b.onclick = function(){
       if (b.dataset.watch){
         playRounds({n:'看着', b:0});
-      } else playRounds(TACTICS[+b.dataset.i]);
+      } else {
+        var tt = TACTICS[+b.dataset.i];
+        tt = {k:tt.k, n:tt.n, b: tacticB(tt)};
+        playRounds(tt);
+      }
     };
   });
   var lgb = document.getElementById('mlogBox'); if (lgb) lgb.scrollTop = lgb.scrollHeight;
@@ -839,6 +886,45 @@ function yearEnd(){
   openYearModal();
 }
 
+/* ---------- 转会窗：赛季末，自己挑一次 ---------- */
+function wageOf(ti){ return Math.max(5, Math.min(22, Math.round(6 + (TEAMS[ti].p - 70) * 1.1))); }
+function transferModal(){
+  var cur = S.teamIdx || 0;
+  var cands = [];
+  [cur - 1, cur, cur + 1, cur + 2].forEach(function(i){
+    if (i >= 0 && i < TEAMS.length && cands.indexOf(i) < 0) cands.push(i);
+  });
+  var body = '<p>赛季结束了，经纪人把几份合同摊在桌上。</p>' +
+    '<p style="color:#8b8d96;font-size:12px">队伍越强，赢得多、名声涨得快，但首发位置更难抢；换队会掉磨合。</p>';
+  var opts = cands.map(function(ti){
+    var t = TEAMS[ti];
+    var tag = (ti === cur) ? '现在这队' : (ti > cur ? '更强的队' : '弱一点的队');
+    return {
+      l: t.n + '（' + tag + '）',
+      s: '队平均 ' + t.p + ' · 周薪 ' + wageOf(ti) + ' 万 · ' +
+         (ti === cur ? '不用搬家' : '磨合 −20'),
+      f: function(){
+        closeModal();
+        if (ti !== cur){
+          S.teamIdx = ti;
+          S.squad = teamSquad(ti);
+          S.proTeam = true;
+          S.wage = wageOf(ti);
+          S.chem = Math.max(25, (S.chem || 50) - 20);
+          S.startTag = '职业联赛 · ' + t.n;
+          log('转会窗：签了 ' + t.n + '，周薪 ' + S.wage + ' 万', 'up');
+        } else {
+          log('转会窗：留在 ' + t.n + '，没动', '');
+        }
+        save();
+        nextYear();
+      }
+    };
+  });
+  opts.push({l:'先不管，等下一年', s:'留在原队', f:function(){ closeModal(); nextYear(); }});
+  openModal('转会窗 · 第 ' + S.year + ' 年结束', body, opts);
+}
+
 function openYearModal(){
   var mustQuit = (S.injTotal || 0) >= 24 || S.age >= 34;
   var body = '<p>' + S.yearLine + '</p>' +
@@ -846,7 +932,8 @@ function openYearModal(){
     (mustQuit ? '队医和家里人都开始提一件事：该收了。' : '下一年对手更强，你也会老一点。') + '</p>';
   var opts = [];
   if (!mustQuit){
-    opts.push({l:'再打一年', s:'年龄 +1，队伍会变强，也可能换队', f:function(){ closeModal(); nextYear(); }});
+    opts.push({l:'再打一年', s:'年龄 +1，阵容会自己变', f:function(){ closeModal(); nextYear(); }});
+    opts.push({l:'进转会窗看看', s:'自己挑一支队，换队要重新磨合', f:function(){ closeModal(); transferModal(); }});
   }
   opts.push({l:'就在这里退役', f:function(){ closeModal(); showCareer(mustQuit ? 'forced' : 'retire'); }});
   openModal('第 ' + S.year + ' 年 · ' + S.ranked, body, opts);
@@ -989,6 +1076,7 @@ window.__dbg = {
   end:endDay,
   match:function(){ matchDay(); },
   year:yearEnd,
+  transfer:transferModal,
   next:nextYear,
   career:showCareer,
   reset:function(preset){ localStorage.removeItem(KEY); S = DEF(); if (preset) for (var k in preset) S[k] = preset[k]; boot(); }
@@ -1004,7 +1092,7 @@ var INTRO = [
      '<p>铅笔的意思是——<b>随时能擦掉。</b></p>'},
   {t:'十二年',
    b:'<div class="step">2 / 5</div><p>从现在起你打十二个赛季，一年三十六天，一天两个安排。</p>'+
-     '<p>练枪、上课、合练、理疗、直播、回家、陪练；每八天一场比赛，赢了进季后赛。</p>'},
+     '<p>练枪、上课、合练、理疗、直播、回家、陪练；每两天一场比赛，一年十八场，赢了进季后赛。</p>'},
   {t:'你自己那一栏',
    b:'<div class="step">3 / 5</div><p>顶栏有一条「他自己」。它不是评分，是<b>他到底长出来多少</b>。</p>'+
      '<p>练一天涨一点；赢一场涨得慢（队友兜住了），输一场涨得快（被追上打醒了），心态垮了就全白练。</p>'},
@@ -1028,6 +1116,47 @@ function maybeIntro(){ try{ if (!localStorage.getItem('pro-intro-v1')) setTimeou
 })();
 
 
+</script>
+<style id="helpcss">
+#helpBtn{position:fixed;right:12px;top:12px;z-index:9998;padding:7px 13px;border:none;border-radius:16px;
+  background:rgba(40,40,40,.62);color:#fff;font-size:13px;font-family:system-ui,sans-serif;cursor:pointer;
+  letter-spacing:.5px;backdrop-filter:blur(4px)}
+#helpBtn:hover{background:rgba(40,40,40,.82)}
+#helpMask{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.38)}
+#helpMask.on{display:flex}
+#helpCard{max-width:min(420px,86vw);max-height:80vh;overflow:auto;background:#fdfaf3;color:#3b362e;
+  border-radius:14px;padding:22px 24px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:14px}
+#helpCard h3{margin:0 0 10px;font-size:16px;letter-spacing:1px}
+#helpCard ol{margin:0;padding-left:20px}
+#helpCard li{margin:5px 0}
+#helpCard .tip{margin-top:12px;font-size:12.5px;color:#7a7166;border-top:1px dashed #d9d1c2;padding-top:10px}
+#helpCard .ok{margin-top:14px;text-align:right}
+#helpCard .ok button{border:none;background:#5b5245;color:#fff;border-radius:10px;padding:7px 18px;
+  font-size:13px;cursor:pointer}
+</style>
+<button id="helpBtn" type="button">玩法</button>
+<div id="helpMask"><div id="helpCard">
+  <h3>职业之路 · 玩法</h3>
+  <ol>
+  <li><b>一个赛季 36 天</b>，每天两个安排；赛季结束进下一年。</li>
+  <li><b>比赛前选战术</b>：抢攻突击、慢控图、架枪守点，三种相克——快吃慢、慢吃守、守吃快。对面打法会写在开赛弹窗上。</li>
+  <li><b>钱能买时间</b>：换鼠标、请教练、理疗、寄钱回家、请队友吃饭。钱不够就只能自己练。</li>
+  <li><b>疲劳高会打崩，心态低影响关键局。</b>体能决定他能不能连着打满一整场。</li>
+  <li><b>退役那天</b>看的是名单上留下了什么，不是拿了几个冠军。</li>
+  </ol>
+  <div class="tip">每年只给一两次机会改队伍，别指望靠换人赢。前作是青训那三十天，这一作从此往下走。</div>
+  <div class="ok"><button id="helpOk" type="button">知道了</button></div>
+</div></div>
+<script>
+(function(){
+  var m=document.getElementById('helpMask');
+  document.getElementById('helpBtn').onclick=function(e){e.stopPropagation();m.classList.add('on');};
+  document.getElementById('helpOk').onclick=function(){m.classList.remove('on');};
+  m.onclick=function(e){if(e.target===m)m.classList.remove('on');};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')m.classList.remove('on');});
+})();
 </script>
 </body>
 </html>
