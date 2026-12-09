@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>晾衣绳</title>
+<style>
+  html,body{margin:0;height:100%;background:#f4efe4;font-family:"Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #sky{position:absolute;inset:0;background:linear-gradient(#dfe9f2,#f7f1e2)}
+  #sun{position:absolute;right:14%;top:12%;width:90px;height:90px;border-radius:50%;background:#ffd98a;box-shadow:0 0 60px #ffd98a}
+  #line{position:absolute;left:0;right:0;top:38%;height:4px;background:#8a7a63}
+  #ground{position:absolute;left:0;right:0;top:calc(38% + 420px);bottom:0;background:linear-gradient(#f2ead8,#e8dfc9)}
+  .cloth{position:absolute;width:70px;height:90px;touch-action:none;border-radius:4px 4px 10px 10px;cursor:grab;
+         box-shadow:0 4px 8px rgba(0,0,0,.12);transition:box-shadow .2s}
+  .cloth.dry{filter:brightness(1.12) saturate(.75)}
+  #hud{position:absolute;left:24px;top:20px;font-size:16px;color:#4a4237;line-height:1.7}
+  #hud b{font-size:22px}
+  #msg{position:absolute;left:0;right:0;bottom:110px;text-align:center;font-size:26px;color:#4a4237}
+  #btns{position:absolute;bottom:34px;left:0;right:0;text-align:center}
+  button{font:inherit;font-size:17px;padding:10px 22px;border:1px solid #b9ad97;background:#fffdf7;
+         color:#4a4237;border-radius:20px;cursor:pointer;margin:0 6px}
+  button:hover{background:#fff}
+  #hint{position:absolute;left:0;right:0;top:56%;text-align:center;font-size:19px;color:#8a8175;line-height:1.9}
+  #wind{position:absolute;bottom:0;left:0;height:6px;background:#9fc0a8;width:50%}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="sun"></div>
+<div id="line"></div>
+<div id="ground"></div>
+<div id="hud"></div>
+<div id="msg"></div>
+<div id="btns">
+  <button id="flip">翻面</button>
+  <button id="collect">收进屋</button>
+  <button id="next">到第二天早上</button>
+</div>
+<div id="hint">七天内把五件收进屋。中间风大，但挨太近会互相挡风。</div>
+<div id="wind"></div>
+
+<script>
+const COLORS=['#e8a7a0','#a8c8e8','#cfd9a8','#e8d3a0','#c9a8e8'];
+const DAYS=7;
+const state={wind:0.55,day:1,clothes:[],over:false,collected:0};window.state=state;
+
+function makeClothes(){
+  state.clothes=[];
+  for(let i=0;i<5;i++){
+    state.clothes.push({
+      x:150+i*170, dry:Math.random()*0.1, flipped:false, dust:0, got:false,
+      el:null,
+      wetSide:Math.min(1,0.85+Math.random()*0.15)
+    });
+  }
+}
+
+function ensureEls(){
+  state.clothes.forEach((c,i)=>{
+    if(c.el) return;
+    const d=document.createElement('div');
+    d.className='cloth';
+    d.style.background=COLORS[i%COLORS.length];
+    d.innerHTML='<div style="position:absolute;left:10px;top:-4px;width:8px;height:14px;background:#b9ad97;border-radius:2px"></div>'+
+                '<div style="position:absolute;right:10px;top:-4px;width:8px;height:14px;background:#b9ad97;border-radius:2px"></div>'+
+                '<div class="pct" style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#5b5245">0%</div>';
+    makeDrag(d,c);
+    document.body.appendChild(d);
+    c.el=d;
+  });
+}
+
+function draw(){
+  ensureEls();
+  state.clothes.forEach(c=>{
+    if(!c.el) return;
+    if(c.got){ c.el.style.display='none'; return; }
+    c.el.style.display='block';
+    c.el.style.left=c.x+'px';
+    c.el.style.top=(window.innerHeight*0.38+6)+'px';
+    c.el.style.opacity=0.55+c.dry*0.45;
+    c.el.classList.toggle('dry', c.dry>0.9);
+    const p=c.el.querySelector('.pct');
+    if(p) p.textContent=Math.round(c.dry*100)+'%'+(c.dust?' · 灰':''); 
+  });
+  document.getElementById('wind').style.width=(state.wind*100)+'%';
+  const left=state.clothes.filter(c=>!c.got);
+  document.getElementById('hud').innerHTML=
+    `第 <b>${state.day}</b> 天 / ${DAYS} 天 · ${state.wind>0.7?'风大':'风小'} · 已收 <b>${state.collected}</b>/5<br>`+
+    left.map(c=>`${Math.round(c.dry*100)}%${c.dust?'灰':''}`).join('　');
+}
+
+// 拖拽：document 级监听，手指滑出衣服也跟手；命中放宽到 55px
+function makeDrag(el,c){
+  let sx=0,ox=0,drag=false;
+  const move=e=>{
+    if(!drag) return;
+    c.x=Math.max(20,Math.min(window.innerWidth-90, ox+(e.clientX-sx)));
+    el.style.left=c.x+'px';
+  };
+  const up=()=>{drag=false;el.style.cursor='grab';document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);};
+  el.addEventListener('pointerdown',e=>{
+    if(state.over) return;
+    drag=true;sx=e.clientX;ox=c.x;
+    el.style.cursor='grabbing';
+    document.addEventListener('pointermove',move);
+    document.addEventListener('pointerup',up);
+    e.preventDefault();
+  });
+}
+
+function tick(){
+  if(state.over)return;
+  draw();
+  requestAnimationFrame(tick);
+}
+
+// 挤在一起会互相挡风：90px 以内每多一件，速度乘 0.55
+function crowdFactor(c){
+  let n=0;
+  state.clothes.forEach(o=>{if(o!==c&&!o.got&&Math.abs(o.x-c.x)<90)n++;});
+  return Math.pow(0.55,n);
+}
+
+function flip(){
+  if(state.over){location.reload();return;}
+  state.clothes.forEach(c=>{if(c.got)return;c.flipped=!c.flipped;c.dry=Math.min(c.dry,0.6);});
+  say('翻过面了，湿的那一面现在朝风。');
+}
+
+// 收进屋：干到 90% 以上才收得动
+function collect(){
+  if(state.over)return;
+  let n=0;
+  state.clothes.forEach(c=>{
+    if(c.got) return;
+    if(c.dry>=0.9){ c.got=true; state.collected++; n++; }
+  });
+  if(n) say(`收进屋 ${n} 件。${state.collected===5?'五件都进了屋。':''}`);
+  else say('还没干透，收了也白收。');
+  draw();
+  if(state.collected===5){
+    state.over=true;
+    say(`第 ${state.day} 天，五件都收进来了。你把它叠好，放进柜子。`);
+    document.getElementById('next').textContent='再来一次';
+  }
+}
+
+// ---- 这一周存起来：关掉页面明天接着晒 ----
+const SAVE_KEY='clothes-week-v1';
+function saveWeek(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      wind:state.wind, day:state.day, over:state.over, collected:state.collected,
+      cs:state.clothes.map(c=>({x:c.x,dry:c.dry,flip:c.flipped,dust:c.dust,got:c.got}))
+    }));
+  }catch(e){}
+}
+function loadWeek(){
+  let o; try{ o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ o=null; }
+  if(!o||!o.cs||o.cs.length!==5) return false;
+  state.wind=o.wind; state.day=o.day; state.over=o.over; state.collected=o.collected||0;
+  state.clothes=o.cs.map((d,i)=>({x:d.x,dry:d.dry,flipped:!!d.flip,dust:d.dust||0,got:!!d.got,
+    el:null, wetSide:Math.min(1,0.85+Math.random()*0.15)}));
+  ensureEls();
+  if(state.over) document.getElementById('next').textContent='再来一次';
+  return true;
+}
+function clearWeek(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+function nextDay(){
+  if(state.over)return;
+  const center=window.innerWidth/2;
+  const dryNow=[];
+  state.clothes.forEach(c=>{
+    if(c.got) return;
+    // 干透了一整天不收 → 沾灰，得重晒
+    if(c.dry>=0.95){
+      c.dust++; c.dry=0.70; dryNow.push(c);
+      return;
+    }
+    const exposure=1-Math.min(1,Math.abs(c.x-center)/(window.innerWidth*0.55));
+    c.dry=Math.min(0.95,c.dry+(0.50*state.wind*exposure+0.14*exposure)*crowdFactor(c));
+  });
+  // 夜里会不会落雨：第三天起概率变大
+  const rainChance=Math.min(0.30,0.08+0.05*(state.day-1));
+  const raining=Math.random()<rainChance;
+  if(raining){
+    state.clothes.forEach(c=>{if(!c.got)c.dry=Math.max(0,c.dry-0.15);});
+  }
+  const left=state.clothes.filter(c=>!c.got);
+  draw();
+  if(left.length===0){ collect(); return; }
+  if(left.every(c=>c.dry>=0.9)){
+    say((raining?'夜里下了场雨。':'')+'都干透了——可以收进屋了。');
+    return;
+  }
+  state.day++;
+  if(state.day>DAYS){
+    state.over=true;
+    const gone=left.find(c=>!c.got);
+    if(gone) gone.got=true;
+    document.getElementById('next').textContent='再来一次';
+    say(`第 ${DAYS} 天过完，还有 ${left.length} 件挂在外面。夜里起风，一件被吹走了。`);
+    draw();
+    return;
+  }
+  state.wind=Math.max(0.2,Math.min(0.95,state.wind+(Math.random()-0.5)*0.4));
+  saveWeek();
+  say((raining?'夜里下了一场雨，衣服又潮回去了。':'')+
+      (dryNow.length?'干透的那件沾了灰，得再晒一遍。':'')+
+      `第 ${state.day} 天。外面还有 ${left.length} 件。`);
+  draw();
+}
+
+let sayTimer=null;
+function say(t){
+  const m=document.getElementById('msg');
+  m.textContent=t;clearTimeout(sayTimer);
+  sayTimer=setTimeout(()=>m.textContent='',2600);
+}
+
+document.getElementById('flip').onclick=flip;
+document.getElementById('collect').onclick=collect;
+document.getElementById('next').onclick=()=>{ if(state.over){location.reload();return;} nextDay(); };
+
+if(!loadWeek()){ makeClothes(); }
+draw();
+tick();
+</script>
+
+<style id="helpcss">
+#helpBtn{position:fixed;left:14px;bottom:14px;z-index:9998;padding:7px 13px;border:none;border-radius:16px;
+  background:rgba(40,40,40,.62);color:#fff;font-size:13px;font-family:system-ui,sans-serif;cursor:pointer;
+  letter-spacing:.5px;backdrop-filter:blur(4px)}
+#helpBtn:hover{background:rgba(40,40,40,.82)}
+#helpMask{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.38)}
+#helpMask.on{display:flex}
+#helpCard{max-width:min(420px,86vw);max-height:80vh;overflow:auto;background:#fdfaf3;color:#3b362e;
+  border-radius:14px;padding:22px 24px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:14px}
+#helpCard h3{margin:0 0 10px;font-size:16px;letter-spacing:1px}
+#helpCard ol{margin:0;padding-left:20px}
+#helpCard li{margin:5px 0}
+#helpCard .tip{margin-top:12px;font-size:12.5px;color:#7a7166;border-top:1px dashed #d9d1c2;padding-top:10px}
+#helpCard .ok{margin-top:14px;text-align:right}
+#helpCard .ok button{border:none;background:#5b5245;color:#fff;border-radius:10px;padding:7px 18px;
+  font-size:13px;cursor:pointer}
+</style>
+<button id="helpBtn" type="button">玩法</button>
+<div id="helpMask"><div id="helpCard">
+  <h3>晾衣绳 · 玩法</h3>
+  <ol>
+  <li><b>挪</b>：按住衣服左右拖。越靠画面中间风越大，干得越快。</li>
+  <li><b>别挤</b>：两件靠得太近（90 像素内）会互相挡风，每多挤一件，速度乘 0.55。所以不是全堆中间就好——要摊开，又要尽量靠中间。</li>
+  <li><b>翻面</b>：让湿的那面朝风，但会掉回六成干。</li>
+  <li><b>收进屋</b>：干到 90% 以上才收得动。五件全收进来才算过。</li>
+  <li><b>到第二天早上</b>：结算一夜。第三天起更容易下雨，淋了会回潮。</li>
+  </ol>
+  <div class="tip">七天为期。干透了还挂在外面的，会沾一层灰，得重晒一遍——所以催你的不是数字，是「该收了」。七天过完还没收齐，夜里起风，会吹走一件。</div>
+  <div class="ok"><button id="helpOk" type="button">知道了</button></div>
+</div></div>
+<script>
+(function(){
+  var m=document.getElementById('helpMask');
+  document.getElementById('helpBtn').onclick=function(e){e.stopPropagation();m.classList.add('on');};
+  document.getElementById('helpOk').onclick=function(){m.classList.remove('on');};
+  m.onclick=function(e){if(e.target===m)m.classList.remove('on');};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')m.classList.remove('on');});
+})();
+</script>
+
+</body>
+</html>

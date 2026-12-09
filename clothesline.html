@@ -146,6 +146,28 @@ function collect(){
   }
 }
 
+// ---- 这一周存起来：关掉页面明天接着晒 ----
+const SAVE_KEY='clothes-week-v1';
+function saveWeek(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      wind:state.wind, day:state.day, over:state.over, collected:state.collected,
+      cs:state.clothes.map(c=>({x:c.x,dry:c.dry,flip:c.flipped,dust:c.dust,got:c.got}))
+    }));
+  }catch(e){}
+}
+function loadWeek(){
+  let o; try{ o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ o=null; }
+  if(!o||!o.cs||o.cs.length!==5) return false;
+  state.wind=o.wind; state.day=o.day; state.over=o.over; state.collected=o.collected||0;
+  state.clothes=o.cs.map((d,i)=>({x:d.x,dry:d.dry,flipped:!!d.flip,dust:d.dust||0,got:!!d.got,
+    el:null, wetSide:Math.min(1,0.85+Math.random()*0.15)}));
+  ensureEls();
+  if(state.over) document.getElementById('next').textContent='再来一次';
+  return true;
+}
+function clearWeek(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
 function nextDay(){
   if(state.over)return;
   const center=window.innerWidth/2;
@@ -184,6 +206,7 @@ function nextDay(){
     return;
   }
   state.wind=Math.max(0.2,Math.min(0.95,state.wind+(Math.random()-0.5)*0.4));
+  saveWeek();
   say((raining?'夜里下了一场雨，衣服又潮回去了。':'')+
       (dryNow.length?'干透的那件沾了灰，得再晒一遍。':'')+
       `第 ${state.day} 天。外面还有 ${left.length} 件。`);
@@ -201,7 +224,7 @@ document.getElementById('flip').onclick=flip;
 document.getElementById('collect').onclick=collect;
 document.getElementById('next').onclick=()=>{ if(state.over){location.reload();return;} nextDay(); };
 
-makeClothes();
+if(!loadWeek()){ makeClothes(); }
 draw();
 tick();
 </script>
