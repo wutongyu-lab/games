@@ -189,6 +189,18 @@
   #mBody p{margin:0 0 10px;line-height:1.75;font-size:13.5px;color:#4a3f34;}
   #mBody p.q{color:#8a7050;font-style:normal;border-left:2px solid #d8c9a8;padding-left:10px;}
   #mBody .step{font-size:11px;color:#a4967f;letter-spacing:.1em;margin-bottom:8px;}
+
+  /* 紧凑：一屏放得下 */
+  body{padding:10px 8px 16px;}
+  .book{padding:14px 16px 16px 34px;}
+  #mates{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;}
+  #mates .mate{font-size:11.5px;padding:3px 1px;}
+  #mates .mate .l i{font-size:10.5px;}
+  #mates .mate em{font-size:10.5px;}
+  #acts, .acts, #actions{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;}
+  .act{font-size:12.5px;padding:5px 2px;}
+  .act span{font-size:10.5px;}
+  .logbox{max-height:90px;}
 </style>
 </head>
 <body>
@@ -761,22 +773,6 @@ function roundP(t){
   return clamp(p, 0.14, 0.84);
 }
 
-
-var WHY_N = 0;
-function lossReason(){
-  if (WHY_N >= 3) return '';
-  var items = [
-    {k:'枪法', v:S.aim, tip:'几个关键枪没对上'},
-    {k:'队里信任', v:S.buddy, tip:'关键局没敢交到他手上'},
-    {k:'体力', v:100 - S.fatigue, tip:'后半段反应慢了半拍'},
-    {k:'经济', v:Math.min(100, (M.money || 0) / 60), tip:'钱紧，该买的东西没买上'}
-  ];
-  items.sort(function(a,b){ return a.v - b.v; });
-  var w = items[0];
-  WHY_N++;
-  return '　输在哪：' + w.k + '最薄——' + w.tip + '。';
-}
-
 function roundOne(t){
   if (M.over) return;
   var g = gearOf();
@@ -818,7 +814,6 @@ function roundOne(t){
   mlog('第 ' + M.rounds + ' 局 · ' + (sd === 'atk' ? '攻' : '守') + ' · ' + t.n + '（' + gearTxt + '）→ ' +
        (win ? '<span class="up">拿下</span>' : '<span class="dn">丢了</span>') +
        '　' + M.us + ':' + M.them);
-  if (!win){ var why = lossReason(); if (why) mlog(why, ''); }
   if (M.rounds === 12 && !M.over){
     M.money = 800;
     mlog('换边 —— 现在你们守方。手枪局，钱清零。', 'up');
