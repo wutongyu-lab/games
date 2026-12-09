@@ -33,57 +33,84 @@
 <div id="msg"></div>
 <div id="btns">
   <button id="flip">翻面</button>
+  <button id="collect">收进屋</button>
   <button id="next">到第二天早上</button>
 </div>
-<div id="hint">中间风大，但衣服挨得太近会互相挡风；分散开，再点「到第二天早上」。</div>
+<div id="hint">七天内把五件收进屋。中间风大，但挨太近会互相挡风。</div>
 <div id="wind"></div>
 
 <script>
 const COLORS=['#e8a7a0','#a8c8e8','#cfd9a8','#e8d3a0','#c9a8e8'];
-const state={wind:0.55,day:1,clothes:[],over:false};window.state=state;
+const DAYS=7;
+const state={wind:0.55,day:1,clothes:[],over:false,collected:0};window.state=state;
 
 function makeClothes(){
   state.clothes=[];
   for(let i=0;i<5;i++){
     state.clothes.push({
-      x:150+i*170, dry:Math.random()*0.1, flipped:false,
+      x:150+i*170, dry:Math.random()*0.1, flipped:false, dust:0, got:false,
+      el:null,
       wetSide:Math.min(1,0.85+Math.random()*0.15)
     });
   }
 }
 
-function draw(){
-  document.querySelectorAll('.cloth').forEach(e=>e.remove());
+function ensureEls(){
   state.clothes.forEach((c,i)=>{
+    if(c.el) return;
     const d=document.createElement('div');
-    d.className='cloth'+(c.dry>0.9?' dry':'');
-    d.style.left=c.x+'px';
-    d.style.top=(window.innerHeight*0.38+6)+'px';
+    d.className='cloth';
     d.style.background=COLORS[i%COLORS.length];
-    d.style.opacity=0.55+c.dry*0.45;
-    d.title='干度 '+Math.round(c.dry*100)+'%';
     d.innerHTML='<div style="position:absolute;left:10px;top:-4px;width:8px;height:14px;background:#b9ad97;border-radius:2px"></div>'+
                 '<div style="position:absolute;right:10px;top:-4px;width:8px;height:14px;background:#b9ad97;border-radius:2px"></div>'+
-                '<div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#5b5245">'+Math.round(c.dry*100)+'%</div>';
+                '<div class="pct" style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#5b5245">0%</div>';
     makeDrag(d,c);
     document.body.appendChild(d);
+    c.el=d;
   });
-  document.getElementById('wind').style.width=(state.wind*100)+'%';
-  document.getElementById('hud').innerHTML=
-    `第 <b>${state.day}</b> 天 · ${state.wind>0.7?'风大':'风小'}<br>`+
-    state.clothes.map((c,i)=>`衣服${i+1}：${Math.round(c.dry*100)}%`).join('　');
 }
 
+function draw(){
+  ensureEls();
+  state.clothes.forEach(c=>{
+    if(!c.el) return;
+    if(c.got){ c.el.style.display='none'; return; }
+    c.el.style.display='block';
+    c.el.style.left=c.x+'px';
+    c.el.style.top=(window.innerHeight*0.38+6)+'px';
+    c.el.style.opacity=0.55+c.dry*0.45;
+    c.el.classList.toggle('dry', c.dry>0.9);
+    const p=c.el.querySelector('.pct');
+    if(p) p.textContent=Math.round(c.dry*100)+'%'+(c.dust?' · 灰':''); 
+  });
+  document.getElementById('wind').style.width=(state.wind*100)+'%';
+  const left=state.clothes.filter(c=>!c.got);
+  document.getElementById('hud').innerHTML=
+    `第 <b>${state.day}</b> 天 / ${DAYS} 天 · ${state.wind>0.7?'风大':'风小'} · 已收 <b>${state.collected}</b>/5<br>`+
+    left.map(c=>`${Math.round(c.dry*100)}%${c.dust?'灰':''}`).join('　');
+}
+
+// 拖拽：document 级监听，手指滑出衣服也跟手；命中放宽到 55px
 function makeDrag(el,c){
   let sx=0,ox=0,drag=false;
-  el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;ox=c.x;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';});
-  el.addEventListener('pointermove',e=>{if(!drag)return;c.x=Math.max(20,Math.min(window.innerWidth-90,ox+(e.clientX-sx)));el.style.left=c.x+'px';});
-  el.addEventListener('pointerup',e=>{drag=false;el.style.cursor='grab';});
+  const move=e=>{
+    if(!drag) return;
+    c.x=Math.max(20,Math.min(window.innerWidth-90, ox+(e.clientX-sx)));
+    el.style.left=c.x+'px';
+  };
+  const up=()=>{drag=false;el.style.cursor='grab';document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);};
+  el.addEventListener('pointerdown',e=>{
+    if(state.over) return;
+    drag=true;sx=e.clientX;ox=c.x;
+    el.style.cursor='grabbing';
+    document.addEventListener('pointermove',move);
+    document.addEventListener('pointerup',up);
+    e.preventDefault();
+  });
 }
 
 function tick(){
   if(state.over)return;
-  // 干燥只在“到第二天早上”时结算；平时只是画出来
   draw();
   requestAnimationFrame(tick);
 }
@@ -91,41 +118,75 @@ function tick(){
 // 挤在一起会互相挡风：90px 以内每多一件，速度乘 0.55
 function crowdFactor(c){
   let n=0;
-  state.clothes.forEach(o=>{if(o!==c&&Math.abs(o.x-c.x)<90)n++;});
+  state.clothes.forEach(o=>{if(o!==c&&!o.got&&Math.abs(o.x-c.x)<90)n++;});
   return Math.pow(0.55,n);
 }
 
 function flip(){
   if(state.over){location.reload();return;}
-  state.clothes.forEach(c=>{c.flipped=!c.flipped;c.dry=Math.min(c.dry,0.6);});
+  state.clothes.forEach(c=>{if(c.got)return;c.flipped=!c.flipped;c.dry=Math.min(c.dry,0.6);});
   say('翻过面了，湿的那一面现在朝风。');
+}
+
+// 收进屋：干到 90% 以上才收得动
+function collect(){
+  if(state.over)return;
+  let n=0;
+  state.clothes.forEach(c=>{
+    if(c.got) return;
+    if(c.dry>=0.9){ c.got=true; state.collected++; n++; }
+  });
+  if(n) say(`收进屋 ${n} 件。${state.collected===5?'五件都进了屋。':''}`);
+  else say('还没干透，收了也白收。');
+  draw();
+  if(state.collected===5){
+    state.over=true;
+    say(`第 ${state.day} 天，五件都收进来了。你把它叠好，放进柜子。`);
+    document.getElementById('next').textContent='再来一次';
+  }
 }
 
 function nextDay(){
   if(state.over)return;
-  // 一天的风把它吹干一层：越靠中间、风越大，干得越多
   const center=window.innerWidth/2;
+  const dryNow=[];
   state.clothes.forEach(c=>{
+    if(c.got) return;
+    // 干透了一整天不收 → 沾灰，得重晒
+    if(c.dry>=0.95){
+      c.dust++; c.dry=0.70; dryNow.push(c);
+      return;
+    }
     const exposure=1-Math.min(1,Math.abs(c.x-center)/(window.innerWidth*0.55));
-    c.dry=Math.min(1,c.dry+(0.50*state.wind*exposure+0.14*exposure)*crowdFactor(c));
+    c.dry=Math.min(0.95,c.dry+(0.50*state.wind*exposure+0.14*exposure)*crowdFactor(c));
   });
   // 夜里会不会落雨：第三天起概率变大
-  const rainChance=Math.min(0.28,0.08+0.04*(state.day-1));
+  const rainChance=Math.min(0.30,0.08+0.05*(state.day-1));
   const raining=Math.random()<rainChance;
   if(raining){
-    state.clothes.forEach(c=>{c.dry=Math.max(0,c.dry-0.15);});
+    state.clothes.forEach(c=>{if(!c.got)c.dry=Math.max(0,c.dry-0.15);});
   }
+  const left=state.clothes.filter(c=>!c.got);
   draw();
-  const wet=state.clothes.filter(c=>c.dry<0.9).length;
-  if(wet===0){
-    say('五件都干了。你把它们收进来，叠好。');
-    state.over=true;
+  if(left.length===0){ collect(); return; }
+  if(left.every(c=>c.dry>=0.9)){
+    say((raining?'夜里下了场雨。':'')+'都干透了——可以收进屋了。');
     return;
   }
   state.day++;
-  if(state.day>6){say(`六天过去了，还有 ${wet} 件潮着。点「再来一次」重来。`);state.over=true;document.getElementById('flip').textContent='再来一次';return;}
+  if(state.day>DAYS){
+    state.over=true;
+    const gone=left.find(c=>!c.got);
+    if(gone) gone.got=true;
+    document.getElementById('next').textContent='再来一次';
+    say(`第 ${DAYS} 天过完，还有 ${left.length} 件挂在外面。夜里起风，一件被吹走了。`);
+    draw();
+    return;
+  }
   state.wind=Math.max(0.2,Math.min(0.95,state.wind+(Math.random()-0.5)*0.4));
-  say((raining?'夜里下了一场雨，衣服又潮回去了。':'')+`第 ${state.day} 天。还有 ${wet} 件潮着。`);
+  say((raining?'夜里下了一场雨，衣服又潮回去了。':'')+
+      (dryNow.length?'干透的那件沾了灰，得再晒一遍。':'')+
+      `第 ${state.day} 天。外面还有 ${left.length} 件。`);
   draw();
 }
 
@@ -137,7 +198,8 @@ function say(t){
 }
 
 document.getElementById('flip').onclick=flip;
-document.getElementById('next').onclick=nextDay;
+document.getElementById('collect').onclick=collect;
+document.getElementById('next').onclick=()=>{ if(state.over){location.reload();return;} nextDay(); };
 
 makeClothes();
 draw();
@@ -169,10 +231,11 @@ tick();
   <ol>
   <li><b>挪</b>：按住衣服左右拖。越靠画面中间风越大，干得越快。</li>
   <li><b>别挤</b>：两件靠得太近（90 像素内）会互相挡风，每多挤一件，速度乘 0.55。所以不是全堆中间就好——要摊开，又要尽量靠中间。</li>
-  <li><b>翻面</b>：让湿的那面朝风。</li>
-  <li><b>到第二天早上</b>：点一下结算一夜。它会告诉你还剩几件潮着，也可能下雨（第三天起概率变大，淋了会回潮）。</li>
+  <li><b>翻面</b>：让湿的那面朝风，但会掉回六成干。</li>
+  <li><b>收进屋</b>：干到 90% 以上才收得动。五件全收进来才算过。</li>
+  <li><b>到第二天早上</b>：结算一夜。第三天起更容易下雨，淋了会回潮。</li>
   </ol>
-  <div class="tip">六天还没全干，就算没过。风大的地方挤不下五件，这是这局唯一要权衡的事。</div>
+  <div class="tip">七天为期。干透了还挂在外面的，会沾一层灰，得重晒一遍——所以催你的不是数字，是「该收了」。七天过完还没收齐，夜里起风，会吹走一件。</div>
   <div class="ok"><button id="helpOk" type="button">知道了</button></div>
 </div></div>
 <script>
