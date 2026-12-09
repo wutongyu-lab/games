@@ -193,6 +193,31 @@ function spawn(level, x, y){
   return {x:x, y:y, vx:0, vy:0, r:L.r, lv:level, merged:false, life:0, pop:0};
 }
 
+// ---- 这一季存起来 ----
+var SEASON_KEY = 'tomato-season-v1';
+function saveSeason(){
+  try{
+    localStorage.setItem(SEASON_KEY, JSON.stringify({
+      sc: score, d: day, left: leftToday, king: kingBorn,
+      bs: bodies.map(function(b){ return [b.lv, Math.round(b.x), Math.round(b.y)]; })
+    }));
+  }catch(e){}
+}
+function loadSeason(){
+  var o;
+  try{ o = JSON.parse(localStorage.getItem(SEASON_KEY) || 'null'); }catch(e){ o = null; }
+  if (!o || !o.bs || !o.bs.length) return false;
+  reset();
+  bodies = o.bs.map(function(t){ return spawn(t[0], t[1], t[2]); });
+  score = o.sc || 0;
+  day = o.d || 1;
+  leftToday = (typeof o.left === 'number') ? o.left : PER_DAY;
+  kingBorn = !!o.king;
+  syncHud();
+  return true;
+}
+function clearSeason(){ try{ localStorage.removeItem(SEASON_KEY); }catch(e){} }
+
 function reset(){
   bodies = [];
   score = 0;
@@ -205,6 +230,7 @@ function reset(){
   lastStageShown = 1;
   curLevel = pickNext();
   nextLevel = pickNext();
+  clearSeason();
   document.getElementById('over').style.display = 'none';
   document.getElementById('hint').style.display = 'block';
   syncHud();
@@ -267,6 +293,7 @@ function drop(){
   nextLevel = pickNext();
   document.getElementById('hint').style.display = 'none';
   syncHud();
+  saveSeason();
 }
 
 function pos(e){
@@ -413,6 +440,7 @@ function nextDay(){
   if (day >= DAYS){ season('这一季没收成', '七天过完，番茄王没长出来。明年再来。'); return; }
   day++; leftToday = PER_DAY;
   syncHud();
+  saveSeason();
   toast('第 ' + day + ' 天，天亮了', 1400);
 }
 
@@ -423,6 +451,7 @@ function season(title, line){
   document.getElementById('over').querySelector('p').textContent = line + '　再来一季';
   document.getElementById('over').style.display = 'flex';
   if (score > best){ best = score; localStorage.setItem('tomato-best', best); }
+  clearSeason();
   syncHud();
 }
 
@@ -432,6 +461,7 @@ function gameOver(){
   document.getElementById('final').textContent = score;
   document.getElementById('over').style.display = 'flex';
   if (score > best){ best = score; localStorage.setItem('tomato-best', best); }
+  clearSeason();
   syncHud();
 }
 
@@ -630,7 +660,7 @@ function loop(t){
 }
 
 layout();
-reset();
+if (!loadSeason()) reset();
 requestAnimationFrame(loop);
 })();
 </script>
