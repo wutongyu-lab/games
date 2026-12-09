@@ -794,6 +794,9 @@ function roundOne(t){
     } else {
       S.solo = (S.solo || 0) + 1;
       grow(share() * 0.55);
+      S.aim = clamp(S.aim + 0.12, 0, 100);
+      S.iq = clamp(S.iq + 0.08, 0, 100);
+      S.stam = clamp(S.stam + 0.05, 0, 100);
     }
   } else {
     M.them++; M.loseStreak++;
@@ -808,6 +811,8 @@ function roundOne(t){
     } else {
       grow(0.5);
     }
+    S.iq = clamp(S.iq + 0.16, 0, 100);
+    S.aim = clamp(S.aim + 0.04, 0, 100);
     if (Math.random() < 0.07) epiphany();
   }
   var gearTxt = ['省着打','半买','全买'][g];
@@ -836,6 +841,8 @@ function endMap(win){
   S.bonus += win ? 2 : -1;
   S.mental = clamp(S.mental + (win ? 4 : -5), 0, 100);
   S.fatigue = clamp(S.fatigue + 14, 0, 100);
+  S.stam = clamp(S.stam + (win ? 1.0 : 0.6), 0, 100);
+  S.aim = clamp(S.aim + (win ? 0.3 : 0.15), 0, 100);
   S.buddy = clamp((S.buddy === undefined ? 60 : S.buddy) + (win ? 6 : -4), 0, 100);
   squad().forEach(function(m){
     m.form = clamp(m.form + (win ? 3 : -3), 0, 100);
@@ -858,6 +865,9 @@ function matchEnd(){
   var line = won ? pickOne(CAST_GOOD) : pickOne(CAST_BAD);
   S.matches = (S.matches || 0) + 1;
   if (won) S.wins = (S.wins || 0) + 1;
+  S.aim = clamp(S.aim + (won ? 0.8 : 0.3), 0, 100);
+  S.iq  = clamp(S.iq + (won ? 0.4 : 0.9), 0, 100);
+  S.stam = clamp(S.stam + 0.8, 0, 100);
   if (won){
     S.bonus += M.isFinal ? 6 : 3;
     S.mental = clamp(S.mental + (M.isFinal ? 10 : 6), 0, 100);
