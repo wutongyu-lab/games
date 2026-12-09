@@ -89,7 +89,7 @@
     ['有点急','他听见了，但没全听见。',7],
     ['话掉光了','只剩一个空座位。',2]
   ];
-  var RUN = [], idx = 0, run = [], running = false, stopped = false, score = 0, best = 0;
+  var RUN = [], LOG = [], idx = 0, run = [], running = false, stopped = false, score = 0, best = 0;
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
   var hint = document.getElementById('hint'), floor = document.getElementById('floor'), dayTag = document.getElementById('dayTag');
   var W = 0, H = 0, raf = 0, t0 = 0, FLOORY = 0, FONTSIZE = 19;
@@ -173,6 +173,7 @@
     else if (ratio >= 0.15) q = PRAISE[2];
     else q = PRAISE[3];
     score += q[2];
+    LOG.push({q:q[0], n:alive, total:run.length, s:RUN[idx][0]});
     hint.style.opacity = 0;
     var s = RUN[idx];
     var left = s.slice(1).filter(Boolean);
@@ -193,14 +194,31 @@
     else if (score >= 60) t = '大部分时候你等到了。有几句，你比对方急。';
     else if (score >= 40) t = '你常常先开口。也许你怕的是沉默，不是把话打断。';
     else t = '十句话，几乎都断在你手里。他们后来就不太跟你说了。';
+    var cnt = {};
+    LOG.forEach(function(r){ cnt[r.q] = (cnt[r.q] || 0) + 1; });
+    var order = ['停得太早','刚够','有点急','话掉光了'];
+    var tall = order.filter(function(k){ return cnt[k]; })
+      .map(function(k){ return k + ' ' + cnt[k] + ' 次'; }).join('　·　');
+
+    var early = LOG.filter(function(r){ return r.q === '停得太早'; }).sort(function(a,b){ return a.n - b.n; });
+    var detail = '';
+    if (early.length){
+      detail = '<p style="color:#7d6a52;font-size:12.5px;line-height:1.9">你最早打断的那几句：<br>' +
+        early.slice(0,3).map(function(r){ return '「' + r.s.slice(0, 10) + '…」——只让他说到第 ' + r.n + ' 个字'; }).join('<br>') +
+        '</p>';
+    } else if (LOG.length){
+      detail = '<p style="color:#7d6a52;font-size:12.5px">十句都等到了，一次没抢。</p>';
+    }
+
     var bestTxt = '';
     try { best = Number(localStorage.getItem('huameishuobest') || 0); } catch(e){ best = 0; }
     if (score > best){ best = score; try{ localStorage.setItem('huameishuobest', String(best)); }catch(e){} bestTxt = '　这是你最好的一次。'; }
     showModal('<h2>十句说完了</h2>',
       '<div class="sm">得分 ' + score + ' / 100　最高 ' + best + bestTxt + '</div>' +
-      '<p>' + t + '</p>',
+      '<p>' + tall + '</p>' +
+      '<p>' + t + '</p>' + detail,
       '再来一遍',
-      function(){ idx = 0; score = 0; startRound(); });
+      function(){ idx = 0; score = 0; LOG = []; startRound(); });
   }
 
   var mBox = document.getElementById('mBox');
