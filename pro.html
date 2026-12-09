@@ -695,6 +695,7 @@ function pRound(t){
   var p = 0.5 + (team - M.oppStr) / 110;
   p += t.b;
   p += S.fatigue > 70 ? -0.06 : 0;
+  p += (S.stam - 50) / 500;
   p += (S.mental - 55) / 400;
   p += S.mental < 15 ? -0.05 : 0;
   return clamp(p, 0.05, 0.95);

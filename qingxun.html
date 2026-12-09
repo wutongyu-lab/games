@@ -761,6 +761,22 @@ function roundP(t){
   return clamp(p, 0.14, 0.84);
 }
 
+
+var WHY_N = 0;
+function lossReason(){
+  if (WHY_N >= 3) return '';
+  var items = [
+    {k:'枪法', v:S.aim, tip:'几个关键枪没对上'},
+    {k:'队里信任', v:S.buddy, tip:'关键局没敢交到他手上'},
+    {k:'体力', v:100 - S.fatigue, tip:'后半段反应慢了半拍'},
+    {k:'经济', v:Math.min(100, (M.money || 0) / 60), tip:'钱紧，该买的东西没买上'}
+  ];
+  items.sort(function(a,b){ return a.v - b.v; });
+  var w = items[0];
+  WHY_N++;
+  return '　输在哪：' + w.k + '最薄——' + w.tip + '。';
+}
+
 function roundOne(t){
   if (M.over) return;
   var g = gearOf();
@@ -802,6 +818,7 @@ function roundOne(t){
   mlog('第 ' + M.rounds + ' 局 · ' + (sd === 'atk' ? '攻' : '守') + ' · ' + t.n + '（' + gearTxt + '）→ ' +
        (win ? '<span class="up">拿下</span>' : '<span class="dn">丢了</span>') +
        '　' + M.us + ':' + M.them);
+  if (!win){ var why = lossReason(); if (why) mlog(why, ''); }
   if (M.rounds === 12 && !M.over){
     M.money = 800;
     mlog('换边 —— 现在你们守方。手枪局，钱清零。', 'up');
