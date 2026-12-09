@@ -294,7 +294,7 @@
 "use strict";
 
 var KEY = 'zhiye-save-v1', DEXKEY = 'zhiye-dex-v1';
-var TOTAL = 36, STAGE_LEN = 12, MATCH_EVERY = 3;
+var TOTAL = 36, STAGE_LEN = 12, MATCH_EVERY = 2;
 var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
 var rnd = function(n){ return Math.floor(Math.random()*n); };
 var pick = function(a){ return a[rnd(a.length)]; };
@@ -858,6 +858,45 @@ function yearEnd(){
   openYearModal();
 }
 
+/* ---------- 转会窗：赛季末，自己挑一次 ---------- */
+function wageOf(ti){ return Math.max(5, Math.min(22, Math.round(6 + (TEAMS[ti].p - 70) * 1.1))); }
+function transferModal(){
+  var cur = S.teamIdx || 0;
+  var cands = [];
+  [cur - 1, cur, cur + 1, cur + 2].forEach(function(i){
+    if (i >= 0 && i < TEAMS.length && cands.indexOf(i) < 0) cands.push(i);
+  });
+  var body = '<p>赛季结束了，经纪人把几份合同摊在桌上。</p>' +
+    '<p style="color:#8b8d96;font-size:12px">队伍越强，赢得多、名声涨得快，但首发位置更难抢；换队会掉磨合。</p>';
+  var opts = cands.map(function(ti){
+    var t = TEAMS[ti];
+    var tag = (ti === cur) ? '现在这队' : (ti > cur ? '更强的队' : '弱一点的队');
+    return {
+      l: t.n + '（' + tag + '）',
+      s: '队平均 ' + t.p + ' · 周薪 ' + wageOf(ti) + ' 万 · ' +
+         (ti === cur ? '不用搬家' : '磨合 −20'),
+      f: function(){
+        closeModal();
+        if (ti !== cur){
+          S.teamIdx = ti;
+          S.squad = teamSquad(ti);
+          S.proTeam = true;
+          S.wage = wageOf(ti);
+          S.chem = Math.max(25, (S.chem || 50) - 20);
+          S.startTag = '职业联赛 · ' + t.n;
+          log('转会窗：签了 ' + t.n + '，周薪 ' + S.wage + ' 万', 'up');
+        } else {
+          log('转会窗：留在 ' + t.n + '，没动', '');
+        }
+        save();
+        nextYear();
+      }
+    };
+  });
+  opts.push({l:'先不管，等下一年', s:'留在原队', f:function(){ closeModal(); nextYear(); }});
+  openModal('转会窗 · 第 ' + S.year + ' 年结束', body, opts);
+}
+
 function openYearModal(){
   var mustQuit = (S.injTotal || 0) >= 24 || S.age >= 34;
   var body = '<p>' + S.yearLine + '</p>' +
@@ -865,7 +904,8 @@ function openYearModal(){
     (mustQuit ? '队医和家里人都开始提一件事：该收了。' : '下一年对手更强，你也会老一点。') + '</p>';
   var opts = [];
   if (!mustQuit){
-    opts.push({l:'再打一年', s:'年龄 +1，队伍会变强，也可能换队', f:function(){ closeModal(); nextYear(); }});
+    opts.push({l:'再打一年', s:'年龄 +1，阵容会自己变', f:function(){ closeModal(); nextYear(); }});
+    opts.push({l:'进转会窗看看', s:'自己挑一支队，换队要重新磨合', f:function(){ closeModal(); transferModal(); }});
   }
   opts.push({l:'就在这里退役', f:function(){ closeModal(); showCareer(mustQuit ? 'forced' : 'retire'); }});
   openModal('第 ' + S.year + ' 年 · ' + S.ranked, body, opts);
@@ -1008,6 +1048,7 @@ window.__dbg = {
   end:endDay,
   match:function(){ matchDay(); },
   year:yearEnd,
+  transfer:transferModal,
   next:nextYear,
   career:showCareer,
   reset:function(preset){ localStorage.removeItem(KEY); S = DEF(); if (preset) for (var k in preset) S[k] = preset[k]; boot(); }
@@ -1023,7 +1064,7 @@ var INTRO = [
      '<p>铅笔的意思是——<b>随时能擦掉。</b></p>'},
   {t:'十二年',
    b:'<div class="step">2 / 5</div><p>从现在起你打十二个赛季，一年三十六天，一天两个安排。</p>'+
-     '<p>练枪、上课、合练、理疗、直播、回家、陪练；每八天一场比赛，赢了进季后赛。</p>'},
+     '<p>练枪、上课、合练、理疗、直播、回家、陪练；每两天一场比赛，一年十八场，赢了进季后赛。</p>'},
   {t:'你自己那一栏',
    b:'<div class="step">3 / 5</div><p>顶栏有一条「他自己」。它不是评分，是<b>他到底长出来多少</b>。</p>'+
      '<p>练一天涨一点；赢一场涨得慢（队友兜住了），输一场涨得快（被追上打醒了），心态垮了就全白练。</p>'},
