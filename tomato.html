@@ -52,6 +52,11 @@
     background:linear-gradient(180deg,#FF8A63,#F2522F);
     box-shadow:0 12px 30px rgba(242,82,47,.45),inset 0 1px 0 rgba(255,255,255,.45)}
   button:active{transform:translateY(2px)}
+  #nextday{position:absolute;right:10px;bottom:10px;z-index:5;
+    font:inherit;font-size:12px;padding:6px 12px;border-radius:14px;cursor:pointer;
+    color:#F0DCD3;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(4px)}
+  #nextday:hover{background:rgba(255,255,255,.18)}
   #hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;
     font-size:12px;color:#7E6660;letter-spacing:1px;pointer-events:none}
 </style>
@@ -61,7 +66,7 @@
   <canvas id="cv"></canvas>
   <div id="hud">
     <div><div class="big score" id="score">0</div><div class="sub">分数</div>
-      <div id="stage2">第 1 段 · 落下的球越来越大</div>
+      <div id="stage2">第 1 天 · 今天还能落 8 颗</div>
       <div id="combo"></div></div>
     <div class="r">
       <div class="big" id="best">0</div><div class="sub">最高</div>
@@ -69,13 +74,14 @@
     </div>
   </div>
   <div id="over">
-    <h2>番茄堆到顶了</h2>
+    <h2 id="overtitle">番茄堆到顶了</h2>
     <b id="final">0</b>
     <p>再来一罐</p>
     <button id="again">再来一次</button>
   </div>
   <div id="toast"></div>
   <div id="hint">移动鼠标选位置，点击落下</div>
+  <button id="nextday">到明天 ▸</button>
 </div></div>
 <script>
 (function(){
@@ -133,6 +139,7 @@ var curLevel = 0;
 var nextLevel = 0;
 var dead = false;
 var overTimer = 0;
+var DAYS = 7, day = 1, PER_DAY = 8, leftToday = PER_DAY, kingBorn = false;
 var mergeCount = 0;
 var combo = 0, comboLast = 0, comboHide = 0;
 var lastStageShown = 1;
@@ -191,6 +198,8 @@ function reset(){
   score = 0;
   dead = false;
   overTimer = 0;
+  day = 1; leftToday = PER_DAY; kingBorn = false;
+  document.getElementById('overtitle').textContent = '番茄堆到顶了';
   mergeCount = 0;
   combo = 0; comboLast = 0; comboHide = 0;
   lastStageShown = 1;
@@ -222,7 +231,7 @@ function syncHud(){
   document.getElementById('score').textContent = score;
   var st = stageOf();
   var tag = document.getElementById('stage2');
-  if (tag) tag.textContent = '第 ' + st + ' 段 · 落下的球越来越大';
+  if (tag) tag.textContent = '第 ' + day + ' 天 / ' + DAYS + ' 天 · 今天还能落 ' + leftToday + ' 颗（第 ' + st + ' 段）';
   if (st > lastStageShown){
     lastStageShown = st;
     toast('第 ' + st + ' 段 · 球变大了一档', 1300);
@@ -248,6 +257,11 @@ function drawNext(){
 
 function drop(){
   if (dead) return;
+  if (leftToday <= 0){
+    toast('今天的水和光用完了，点「到明天」', 1600);
+    return;
+  }
+  leftToday--;
   bodies.push(spawn(curLevel, dropX, DROP_Y));
   curLevel = nextLevel;
   nextLevel = pickNext();
@@ -281,6 +295,7 @@ cv.addEventListener('pointerdown', function(e){
   drop();
 });
 document.getElementById('again').addEventListener('click', reset);
+document.getElementById('nextday').addEventListener('click', function(e){ e.stopPropagation(); nextDay(); });
 
 // 键盘也能玩：左右移动落点，空格落下。
 // 鼠标事件在某些环境里坐标会算飞，键盘这条路最稳。
@@ -344,6 +359,7 @@ function step(dt){
           mergeCount++;
           showCombo(combo, gain);
           if (nlv === LEVELS.length - 1) score += 400;
+      if (nlv >= 6 && !kingBorn){ kingBorn = true; toast('番茄王长出来了', 2000); }
           if (score > best){ best = score; localStorage.setItem('tomato-best', best); }
           syncHud();
           pulse();
@@ -391,8 +407,28 @@ function step(dt){
   if (overTimer > 1.1) gameOver();
 }
 
+function nextDay(){
+  if (dead) return;
+  if (kingBorn){ season('番茄王摘下来了', '这一季你没白种。'); return; }
+  if (day >= DAYS){ season('这一季没收成', '七天过完，番茄王没长出来。明年再来。'); return; }
+  day++; leftToday = PER_DAY;
+  syncHud();
+  toast('第 ' + day + ' 天，天亮了', 1400);
+}
+
+function season(title, line){
+  dead = true;
+  document.getElementById('overtitle').textContent = title;
+  document.getElementById('final').textContent = score;
+  document.getElementById('over').querySelector('p').textContent = line + '　再来一季';
+  document.getElementById('over').style.display = 'flex';
+  if (score > best){ best = score; localStorage.setItem('tomato-best', best); }
+  syncHud();
+}
+
 function gameOver(){
   dead = true;
+  document.getElementById('overtitle').textContent = '番茄堆到顶了';
   document.getElementById('final').textContent = score;
   document.getElementById('over').style.display = 'flex';
   if (score > best){ best = score; localStorage.setItem('tomato-best', best); }
