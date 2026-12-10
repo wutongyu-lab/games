@@ -18,6 +18,8 @@
     width:min(580px,100%);background:#f6f0e2;padding:22px 26px 28px 48px;
     box-shadow:0 14px 30px rgba(60,45,30,.22), 0 2px 0 #e8e0cf inset;
     position:relative;
+    /* body 是 flex、又没全局 box-sizing：padding 会算在 100% 之外，320px 手机上曾溢出 6px */
+    min-width:0;max-width:100%;
     background-image:
       repeating-linear-gradient(180deg, transparent 0 27px, rgba(120,150,170,.16) 27px 28px);
   }
@@ -70,15 +72,15 @@
   .card h2 span b{color:#6d5c47;font-weight:700;}
 
   /* 队友 */
-  #mates .mate{display:flex;justify-content:space-between;align-items:baseline;
+  #mates .mate{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;
     padding:6px 2px;border-bottom:1px dashed #e6dcc7;font-size:13px;gap:8px;}
-  #mates .mate .l{display:flex;gap:7px;align-items:baseline;min-width:0;}
+  #mates .mate .l{display:flex;gap:7px;align-items:baseline;min-width:0;flex-wrap:wrap;}
   #mates .mate .l b{font-weight:700;color:#332b24;}
   #mates .mate .l i{font-style:normal;font-size:11.5px;color:#9c8a72;white-space:nowrap;}
   #mates .mate .l u{text-decoration:none;font-size:10.5px;color:#8f7b5e;background:#efe6d2;
     padding:0 4px;border-radius:2px;white-space:nowrap;}
   #mates .mate .l u.steal{background:#f3dcda;color:#a4553f;}
-  #mates .mate em{font-style:normal;font-size:11.5px;color:#7d6a52;white-space:nowrap;}
+  #mates .mate em{font-style:normal;font-size:11.5px;color:#7d6a52;white-space:nowrap;min-width:0;}
   #mates .mate em u{text-decoration:none;color:#b4553f;}
 
   /* 安排 */
@@ -1248,7 +1250,7 @@ function showEnding(){
     '　队友收的局 ' + cb + '　想通 ' + ep + ' 次' +
     '<br><span style="color:#a08a6a">结局图鉴 ' + dex.length + ' / ' + ALL_ENDINGS.length + '：' +
     ALL_ENDINGS.map(function(t){ return dex.indexOf(t) >= 0 ? '✓' + t : '·'; }).join('　') + '</span></p>',
-    [{l:'进入职业之路 →', f:function(){ location.href = '职业之路.html'; }},
+    [{l:'进入职业之路 →', f:function(){ location.href = 'pro.html'; }},
      {l:'再来一轮（重新开始）', f:function(){ localStorage.removeItem(KEY); S = JSON.parse(JSON.stringify(DEF)); closeModal(); render(); }}]);
 }
 

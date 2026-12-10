@@ -189,13 +189,16 @@
 
   /* ---- 紧凑排版：一屏放得下，不用上下翻 ---- */
   body{padding:10px 8px 16px;}
-  .book,main,.paper{padding:14px 16px 16px 34px;}
+  .book,main,.paper{padding:14px 16px 16px 34px;min-width:0;}
   .head h1,#title{font-size:23px;}
   .him{grid-template-columns:repeat(5,1fr);gap:3px;margin:6px 0 4px;}
   .him i{font-size:11px;padding:2px 5px;}
   .him i b{font-size:12px;}
-  #mates{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;}
-  #mates .mate{font-size:11.5px;padding:3px 1px;}
+  /* 两列只在装得下时两列：232px 是一行「名字 角色 水平 96 状态 88」不折断的最小宽。
+     1fr 不会缩到 min-content 以下，520–555 之间曾因此横向溢出 10–17px */
+  #mates{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));column-gap:14px;}
+  #mates .mate{font-size:11.5px;padding:3px 1px;min-width:0;}
+  #mates .mate .l{min-width:0;flex-wrap:wrap;}
   #mates .mate .l i{font-size:10.5px;}
   #mates .mate em{font-size:10.5px;}
   #acts{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;gap:0;}
@@ -232,6 +235,15 @@
     .book{padding:12px 10px 14px 10px;}
     body{padding:8px 4px 14px;}
   }
+
+  @media (max-width:430px){
+    #mates .mate{flex-wrap:wrap;gap:2px;}
+    #mates .mate .l{flex-wrap:wrap;}
+    #mates .mate .l b{font-size:12px;}
+    #mates .mate .l i{font-size:10px;}
+    #mates .mate .l span{display:none;}
+    #mates .mate em{font-size:10px;white-space:nowrap;}
+  }
 </style>
 <style>
   /* 职业之路多加的几块 */
@@ -251,7 +263,10 @@
       <h1>职业之路</h1>
       <div class="sub">三十六天 · 从名单上的一行，到一个人的赛季</div>
     </div>
-    <div id="stageTag">第一赛段</div>
+    <div class="headright">
+      <div id="stageTag">第一赛段</div>
+      <button id="helpBtn" type="button">玩法</button>
+    </div>
   </div>
 
   <div class="dayline">
@@ -299,12 +314,11 @@
     <div id="acts"></div>
   </div>
 
-  <div class="card">
   <div style="margin-top:12px;text-align:center">
-    <button class="act" id="retireBtn" style="display:none;margin:0 auto"></button>
+    <button class="retire" id="retireBtn" style="display:none;margin:0 auto"></button>
   </div>
 
-  <div class="card">
+  <div class="card" id="logCard">
     <h2>这一季</h2>
     <div class="mlog" id="log" style="max-height:190px"></div>
   </div>
@@ -1145,10 +1159,16 @@ function maybeIntro(){ try{ if (!localStorage.getItem('pro-intro-v1')) setTimeou
 
 </script>
 <style id="helpcss">
-#helpBtn{position:fixed;right:12px;top:12px;z-index:9998;padding:7px 13px;border:none;border-radius:16px;
-  background:rgba(40,40,40,.62);color:#fff;font-size:13px;font-family:system-ui,sans-serif;cursor:pointer;
-  letter-spacing:.5px;backdrop-filter:blur(4px)}
+.headright{display:flex;align-items:center;gap:10px;flex:none;margin-left:8px}
+#stageTag{flex:none;margin-left:0}
+#helpBtn{position:static;padding:3px 10px;border:none;border-radius:12px;
+  background:rgba(40,40,40,.62);color:#fff;font-size:11.5px;font-family:system-ui,sans-serif;cursor:pointer;
+  letter-spacing:.5px;white-space:nowrap}
 #helpBtn:hover{background:rgba(40,40,40,.82)}
+/* 退役：页面上的一行字，不是「今天还能做」里的一个安排，所以不带勾选框 */
+.retire{border:0;background:transparent;font-family:inherit;cursor:pointer;color:#8a775e;
+  font-size:12px;border-bottom:1px dashed #cdbfa6;padding:2px 0}
+.retire:hover{color:#b4553f;border-color:#b4553f}
 #helpMask{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
   background:rgba(0,0,0,.38)}
 #helpMask.on{display:flex}
@@ -1163,7 +1183,6 @@ function maybeIntro(){ try{ if (!localStorage.getItem('pro-intro-v1')) setTimeou
 #helpCard .ok button{border:none;background:#5b5245;color:#fff;border-radius:10px;padding:7px 18px;
   font-size:13px;cursor:pointer}
 </style>
-<button id="helpBtn" type="button">玩法</button>
 <div id="helpMask"><div id="helpCard">
   <h3>职业之路 · 玩法</h3>
   <ol>
